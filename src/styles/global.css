@@ -1,0 +1,1431 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================
+   1. CSS Variables (ported from prototype)
+   ========================================== */
+:root {
+  --bg-window: #ffffff;
+  --bg-body: #ebebeb;
+  --bg-sidebar: #fafaf9;
+  --bg-titlebar: #f3f3f3;
+  --bg-hover: #eaeaea;
+  --bg-active: #e0e0e0;
+  --color-text: #333333;
+  --color-muted: #888888;
+  --border-color: #e5e5e5;
+  --highlight-bg: #fff59d;
+  --font-main: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sidebar-width: 260px;
+}
+
+/* Dark mode overrides */
+:root.dark {
+  --bg-window: #1e1e1e;
+  --bg-body: #2d2d2d;
+  --bg-sidebar: #252526;
+  --bg-titlebar: #323233;
+  --bg-hover: #3a3a3a;
+  --bg-active: #444444;
+  --color-text: #cccccc;
+  --color-muted: #888888;
+  --border-color: #404040;
+  --highlight-bg: #5a4a00;
+}
+
+/* ==========================================
+   2. Global Reset
+   ========================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-body);
+  font-family: var(--font-main);
+  color: var(--color-text);
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Theme Presets in Settings */
+.theme-preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.theme-preset-btn:hover {
+  background: var(--bg-hover);
+}
+
+.theme-preset-btn.active {
+  border-color: #4a9eff;
+  background: var(--bg-active);
+}
+
+.theme-preset-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+/* ==========================================
+   3. App Window Shell
+   ========================================== */
+.app-window {
+  width: 100%;
+  height: 100vh;
+  background-color: var(--bg-window);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================
+   4. Title Bar
+   ========================================== */
+.title-bar {
+  height: 38px;
+  min-height: 38px;
+  background-color: var(--bg-titlebar);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.title-bar button {
+  -webkit-app-region: no-drag;
+}
+
+.title-left {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.title-center {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.toolbar-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.toolbar-btn:hover {
+  background: var(--bg-hover);
+}
+
+.title-right {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.mac-btn {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  -webkit-app-region: no-drag;
+}
+
+.mac-btn.close { background-color: #ff5f56; }
+.mac-btn.minimize { background-color: #ffbd2e; }
+.mac-btn.maximize { background-color: #27c93f; }
+
+/* ==========================================
+   5. Dropdown Menu
+   ========================================== */
+.dropdown-wrapper {
+  position: relative;
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  min-width: 160px;
+  z-index: 100;
+  padding: 4px;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.dropdown-item:hover {
+  background: var(--bg-hover);
+}
+
+/* Settings Dialog */
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+}
+
+.settings-dialog {
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 400px;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.settings-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-text);
+}
+
+.settings-section {
+  margin-bottom: 20px;
+}
+
+.settings-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-label {
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.settings-shortcut {
+  font-size: 12px;
+  color: var(--color-muted);
+  background: var(--bg-sidebar);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: Consolas, monospace;
+}
+
+.theme-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--border-color);
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  padding: 0;
+}
+
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.theme-toggle.dark {
+  background: #4a9eff;
+}
+
+.theme-toggle.dark::after {
+  transform: translateX(20px);
+}
+
+/* Context Menu */
+.context-menu {
+  position: fixed;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  padding: 4px;
+  z-index: 250;
+  min-width: 180px;
+  user-select: none;
+}
+
+.context-menu-row {
+  display: flex;
+  gap: 2px;
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s;
+  width: 100%;
+  text-align: left;
+}
+
+.context-menu-item:hover {
+  background: var(--bg-hover);
+}
+
+.context-menu-separator {
+  height: 1px;
+  background: var(--border-color);
+  margin: 2px 6px;
+}
+
+/* Submenu */
+.submenu-container {
+  position: relative;
+}
+
+.submenu-panel {
+  position: absolute;
+  left: 100%;
+  top: -4px;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  padding: 4px;
+  min-width: 100px;
+  z-index: 260;
+}
+
+/* ==========================================
+   6. Main Layout + Sidebar
+   ========================================== */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Collapsible panel base */
+.sidebar-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  transition: flex 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-pane.hidden {
+  flex: none !important;
+  height: 34px !important;
+}
+
+.sidebar-pane.hidden .pane-content {
+  display: none;
+}
+
+.pane-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-muted);
+  padding: 10px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  cursor: default;
+}
+
+.sidebar-pane.hidden .pane-header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pane-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  font-weight: bold;
+}
+
+.pane-toggle-btn:hover {
+  color: var(--color-text);
+}
+
+.pane-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 10px 16px 10px;
+}
+
+/* ==========================================
+   6. File Tree
+   ========================================== */
+.file-tree, .file-tree ul {
+  list-style: none;
+}
+
+.file-tree ul {
+  padding-left: 14px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--color-text);
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 1px;
+  transition: background 0.15s;
+}
+
+.tree-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.tree-item.active {
+  background-color: var(--bg-active);
+  font-weight: 500;
+}
+
+.tree-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  color: var(--color-muted);
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.chevron.open {
+  transform: rotate(90deg);
+}
+
+.no-chevron {
+  width: 12px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   7. Outline
+   ========================================== */
+.outline-list {
+  list-style: none;
+}
+
+.outline-item {
+  font-size: 13px;
+  color: var(--color-text);
+  padding: 5px 8px;
+  margin-bottom: 1px;
+  cursor: pointer;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s;
+}
+
+.outline-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.outline-item[data-level="1"] {
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.outline-item[data-level="2"] { padding-left: 16px; }
+.outline-item[data-level="3"] { padding-left: 28px; }
+.outline-item[data-level="4"] { padding-left: 40px; color: var(--color-muted); }
+.outline-item[data-level="5"] { padding-left: 52px; color: var(--color-muted); }
+.outline-item[data-level="6"] { padding-left: 64px; color: var(--color-muted); }
+
+/* Table Dialog */
+.table-dialog {
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 280px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.table-dialog-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--color-text);
+}
+
+.table-dialog-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.table-dialog-field label {
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.table-dialog-field input {
+  width: 80px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 14px;
+  background: var(--bg-sidebar);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.table-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Word Count */
+.word-count-wrapper {
+  position: fixed;
+  bottom: 12px;
+  right: 24px;
+  z-index: 40;
+}
+
+.word-count-btn {
+  font-size: 12px;
+  color: var(--color-muted);
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 4px;
+  z-index: 10;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.word-count-btn:hover {
+  background: var(--bg-hover);
+}
+
+.word-count-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 12px 16px;
+  z-index: 50;
+  min-width: 160px;
+}
+
+.word-count-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.word-count-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--color-text);
+  gap: 20px;
+}
+
+/* ==========================================
+   8. Editor Area
+   ========================================== */
+.editor-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+}
+
+.editor-wrapper .milkdown {
+  padding: 40px 80px 120px 60px;
+  max-width: 850px;
+  width: 100%;
+  margin: 0 auto;
+  line-height: 1.8;
+  font-size: var(--editor-font-size, 16px);
+  color: var(--color-text);
+  flex: 1 0 auto;
+  min-height: 100%;
+}
+
+/* ==========================================
+   9. Highlight Flash Animation
+   ========================================== */
+@keyframes highlight-flash {
+  0% { background-color: transparent; }
+  30% { background-color: var(--highlight-bg); }
+  70% { background-color: var(--highlight-bg); }
+  100% { background-color: transparent; }
+}
+
+.highlight-target {
+  animation: highlight-flash 0.5s ease-out;
+  border-radius: 4px;
+}
+
+/* ==========================================
+   10. Custom Scrollbar
+   ========================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #b0b0b0; }
+
+/* ==========================================
+   11. Milkdown Overrides
+   ========================================== */
+.milkdown h1, .milkdown h2, .milkdown h3,
+.milkdown h4, .milkdown h5, .milkdown h6 {
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+}
+
+.milkdown h1 { font-size: 2.2em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
+.milkdown h2 { font-size: 1.8em; }
+.milkdown h3 { font-size: 1.5em; }
+
+.milkdown p { margin-bottom: 1em; }
+
+/* Inline code — only target code that is NOT inside a pre */
+.ProseMirror > p code,
+.ProseMirror > h1 code,
+.ProseMirror > h2 code,
+.ProseMirror > h3 code,
+.ProseMirror > h4 code,
+.ProseMirror > h5 code,
+.ProseMirror > h6 code,
+.ProseMirror li code,
+.ProseMirror td code,
+.ProseMirror th code,
+.ProseMirror blockquote code,
+p code,
+li code,
+h1 code, h2 code, h3 code, h4 code, h5 code, h6 code,
+td code, th code, blockquote code {
+  background-color: rgba(175, 184, 193, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: Consolas, "Courier New", ui-monospace, monospace;
+  font-size: 0.88em;
+  color: #d63384;
+  border: 1px solid rgba(0,0,0,0.06);
+  white-space: normal;
+  word-break: break-word;
+}
+
+:root.dark p code,
+:root.dark li code,
+:root.dark h1 code, :root.dark h2 code, :root.dark h3 code,
+:root.dark h4 code, :root.dark h5 code, :root.dark h6 code,
+:root.dark td code, :root.dark th code, :root.dark blockquote code {
+  background-color: rgba(255,255,255,0.12);
+  color: #f0a0c0;
+  border-color: rgba(255,255,255,0.08);
+}
+
+/* Code block code (inside pre) - override inline styles with higher specificity */
+.milkdown pre code,
+.ProseMirror pre code,
+.milkdown .milkdown-code-block pre code,
+.ProseMirror [data-language] code,
+pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  font-size: inherit !important;
+  color: inherit !important;
+  font-family: Consolas, "Courier New", monospace !important;
+}
+
+/* ==========================================
+   12. ProseMirror Editor Styles
+   ========================================== */
+.milkdown .ProseMirror {
+  outline: none;
+  min-height: 100%;
+  cursor: text;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.milkdown .ProseMirror > * + * {
+  margin-top: 0;
+}
+
+/* Node selection highlight */
+.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Selected horizontal rule */
+.ProseMirror-selectednode.prosemirror-hr,
+hr.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 4px;
+}
+
+/* Selected image */
+img.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.2);
+}
+
+/* Selected code block */
+.ProseMirror-selectednode.milkdown-code-block,
+pre.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Selected table */
+table.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+}
+
+/* Selected blockquote */
+blockquote.ProseMirror-selectednode {
+  outline: 2px solid #4a9eff;
+  outline-offset: 2px;
+}
+
+/* Placeholder */
+.milkdown .ProseMirror[data-placeholder]:first-child::before {
+  color: var(--color-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Blockquote */
+.milkdown blockquote {
+  border-left: 3px solid var(--border-color);
+  padding-left: 1em;
+  margin-left: 0;
+  color: var(--color-muted);
+}
+
+/* ==========================================
+   12b. Code Block Base Styles (per theme)
+   ========================================== */
+
+/* --- Light (default) --- */
+.milkdown pre,
+.ProseMirror pre {
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+  font-size: 0.85em;
+  margin: 1em 0;
+  line-height: 1.6;
+  tab-size: 2;
+  position: relative;
+  color: #24292f;
+}
+
+.milkdown pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* --- Dark --- */
+:root[data-theme="dark"] .milkdown pre,
+:root[data-theme="dark"] .ProseMirror pre {
+  background: #1e1e1e;
+  border-color: #3a3a3a;
+  color: #d4d4d4;
+}
+
+/* --- Sepia --- */
+:root[data-theme="sepia"] .milkdown pre,
+:root[data-theme="sepia"] .ProseMirror pre {
+  background: #f3ead8;
+  border-color: #d4c4a0;
+  color: #43341b;
+}
+
+/* --- Nord --- */
+:root[data-theme="nord"] .milkdown pre,
+:root[data-theme="nord"] .ProseMirror pre {
+  background: #2e3440;
+  border-color: #4c566a;
+  color: #d8dee9;
+}
+
+/* ==========================================
+   12c. PrismJS Syntax Highlighting — Light Theme
+   ========================================== */
+.milkdown pre code .token.comment,
+.milkdown pre code .token.prolog,
+.milkdown pre code .token.doctype,
+.milkdown pre code .token.cdata { color: #6a737d; font-style: italic; }
+.milkdown pre code .token.punctuation { color: #24292e; }
+.milkdown pre code .token.property,
+.milkdown pre code .token.tag,
+.milkdown pre code .token.boolean,
+.milkdown pre code .token.number,
+.milkdown pre code .token.constant,
+.milkdown pre code .token.symbol,
+.milkdown pre code .token.deleted { color: #005cc5; }
+.milkdown pre code .token.selector,
+.milkdown pre code .token.attr-name,
+.milkdown pre code .token.string,
+.milkdown pre code .token.char,
+.milkdown pre code .token.builtin,
+.milkdown pre code .token.inserted { color: #032f62; }
+.milkdown pre code .token.operator,
+.milkdown pre code .token.entity,
+.milkdown pre code .token.url { color: #d73a49; }
+.milkdown pre code .token.atrule,
+.milkdown pre code .token.attr-value,
+.milkdown pre code .token.keyword { color: #d73a49; }
+.milkdown pre code .token.function,
+.milkdown pre code .token.class-name { color: #6f42c1; }
+.milkdown pre code .token.regex,
+.milkdown pre code .token.important,
+.milkdown pre code .token.variable { color: #e36209; }
+
+/* ==========================================
+   12d. PrismJS Syntax Highlighting — Dark
+   ========================================== */
+:root[data-theme="dark"] .milkdown pre code .token.comment,
+:root[data-theme="dark"] .milkdown pre code .token.prolog,
+:root[data-theme="dark"] .milkdown pre code .token.doctype,
+:root[data-theme="dark"] .milkdown pre code .token.cdata { color: #6a9955; font-style: italic; }
+:root[data-theme="dark"] .milkdown pre code .token.punctuation { color: #d4d4d4; }
+:root[data-theme="dark"] .milkdown pre code .token.property,
+:root[data-theme="dark"] .milkdown pre code .token.tag,
+:root[data-theme="dark"] .milkdown pre code .token.boolean,
+:root[data-theme="dark"] .milkdown pre code .token.number,
+:root[data-theme="dark"] .milkdown pre code .token.constant,
+:root[data-theme="dark"] .milkdown pre code .token.symbol,
+:root[data-theme="dark"] .milkdown pre code .token.deleted { color: #79c0ff; }
+:root[data-theme="dark"] .milkdown pre code .token.selector,
+:root[data-theme="dark"] .milkdown pre code .token.attr-name,
+:root[data-theme="dark"] .milkdown pre code .token.string,
+:root[data-theme="dark"] .milkdown pre code .token.char,
+:root[data-theme="dark"] .milkdown pre code .token.builtin,
+:root[data-theme="dark"] .milkdown pre code .token.inserted { color: #a5d6ff; }
+:root[data-theme="dark"] .milkdown pre code .token.operator,
+:root[data-theme="dark"] .milkdown pre code .token.entity,
+:root[data-theme="dark"] .milkdown pre code .token.url { color: #ff7b72; }
+:root[data-theme="dark"] .milkdown pre code .token.atrule,
+:root[data-theme="dark"] .milkdown pre code .token.attr-value,
+:root[data-theme="dark"] .milkdown pre code .token.keyword { color: #ff7b72; }
+:root[data-theme="dark"] .milkdown pre code .token.function,
+:root[data-theme="dark"] .milkdown pre code .token.class-name { color: #d2a8ff; }
+:root[data-theme="dark"] .milkdown pre code .token.regex,
+:root[data-theme="dark"] .milkdown pre code .token.important,
+:root[data-theme="dark"] .milkdown pre code .token.variable { color: #ffa657; }
+
+/* ==========================================
+   12e. PrismJS Syntax Highlighting — Sepia
+   ========================================== */
+:root[data-theme="sepia"] .milkdown pre code .token.comment,
+:root[data-theme="sepia"] .milkdown pre code .token.prolog,
+:root[data-theme="sepia"] .milkdown pre code .token.doctype,
+:root[data-theme="sepia"] .milkdown pre code .token.cdata { color: #8b7355; font-style: italic; }
+:root[data-theme="sepia"] .milkdown pre code .token.punctuation { color: #5c4a2e; }
+:root[data-theme="sepia"] .milkdown pre code .token.property,
+:root[data-theme="sepia"] .milkdown pre code .token.tag,
+:root[data-theme="sepia"] .milkdown pre code .token.boolean,
+:root[data-theme="sepia"] .milkdown pre code .token.number,
+:root[data-theme="sepia"] .milkdown pre code .token.constant,
+:root[data-theme="sepia"] .milkdown pre code .token.symbol,
+:root[data-theme="sepia"] .milkdown pre code .token.deleted { color: #1a5fb4; }
+:root[data-theme="sepia"] .milkdown pre code .token.selector,
+:root[data-theme="sepia"] .milkdown pre code .token.attr-name,
+:root[data-theme="sepia"] .milkdown pre code .token.string,
+:root[data-theme="sepia"] .milkdown pre code .token.char,
+:root[data-theme="sepia"] .milkdown pre code .token.builtin,
+:root[data-theme="sepia"] .milkdown pre code .token.inserted { color: #1c6b3b; }
+:root[data-theme="sepia"] .milkdown pre code .token.operator,
+:root[data-theme="sepia"] .milkdown pre code .token.entity,
+:root[data-theme="sepia"] .milkdown pre code .token.url { color: #a04b2a; }
+:root[data-theme="sepia"] .milkdown pre code .token.atrule,
+:root[data-theme="sepia"] .milkdown pre code .token.attr-value,
+:root[data-theme="sepia"] .milkdown pre code .token.keyword { color: #a04b2a; }
+:root[data-theme="sepia"] .milkdown pre code .token.function,
+:root[data-theme="sepia"] .milkdown pre code .token.class-name { color: #7a3e9d; }
+:root[data-theme="sepia"] .milkdown pre code .token.regex,
+:root[data-theme="sepia"] .milkdown pre code .token.important,
+:root[data-theme="sepia"] .milkdown pre code .token.variable { color: #b86c14; }
+
+/* ==========================================
+   12f. PrismJS Syntax Highlighting — Nord
+   ========================================== */
+:root[data-theme="nord"] .milkdown pre code .token.comment,
+:root[data-theme="nord"] .milkdown pre code .token.prolog,
+:root[data-theme="nord"] .milkdown pre code .token.doctype,
+:root[data-theme="nord"] .milkdown pre code .token.cdata { color: #616e88; font-style: italic; }
+:root[data-theme="nord"] .milkdown pre code .token.punctuation { color: #d8dee9; }
+:root[data-theme="nord"] .milkdown pre code .token.property,
+:root[data-theme="nord"] .milkdown pre code .token.tag,
+:root[data-theme="nord"] .milkdown pre code .token.boolean,
+:root[data-theme="nord"] .milkdown pre code .token.number,
+:root[data-theme="nord"] .milkdown pre code .token.constant,
+:root[data-theme="nord"] .milkdown pre code .token.symbol,
+:root[data-theme="nord"] .milkdown pre code .token.deleted { color: #81a1c1; }
+:root[data-theme="nord"] .milkdown pre code .token.selector,
+:root[data-theme="nord"] .milkdown pre code .token.attr-name,
+:root[data-theme="nord"] .milkdown pre code .token.string,
+:root[data-theme="nord"] .milkdown pre code .token.char,
+:root[data-theme="nord"] .milkdown pre code .token.builtin,
+:root[data-theme="nord"] .milkdown pre code .token.inserted { color: #a3be8c; }
+:root[data-theme="nord"] .milkdown pre code .token.operator,
+:root[data-theme="nord"] .milkdown pre code .token.entity,
+:root[data-theme="nord"] .milkdown pre code .token.url { color: #bf616a; }
+:root[data-theme="nord"] .milkdown pre code .token.atrule,
+:root[data-theme="nord"] .milkdown pre code .token.attr-value,
+:root[data-theme="nord"] .milkdown pre code .token.keyword { color: #bf616a; }
+:root[data-theme="nord"] .milkdown pre code .token.function,
+:root[data-theme="nord"] .milkdown pre code .token.class-name { color: #b48ead; }
+:root[data-theme="nord"] .milkdown pre code .token.regex,
+:root[data-theme="nord"] .milkdown pre code .token.important,
+:root[data-theme="nord"] .milkdown pre code .token.variable { color: #d08770; }
+
+/* Lists */
+.milkdown ul, .milkdown ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.milkdown ul {
+  list-style-type: disc;
+}
+
+.milkdown ul ul {
+  list-style-type: circle;
+}
+
+.milkdown ul ul ul {
+  list-style-type: square;
+}
+
+.milkdown ol {
+  list-style-type: decimal;
+}
+
+.milkdown li {
+  margin-bottom: 0.25em;
+  display: list-item;
+}
+
+/* Task list */
+.milkdown li[data-checked="true"] {
+  text-decoration: line-through;
+  color: var(--color-muted);
+}
+
+.milkdown ul[data-type="taskList"] {
+  list-style-type: none;
+  padding-left: 0.5em;
+}
+
+.milkdown li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.milkdown li[data-type="taskItem"]::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.milkdown li[data-checked="true"][data-type="taskItem"]::before {
+  background: #4a9eff;
+  border-color: #4a9eff;
+  content: '✓';
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+}
+
+
+/* Horizontal rule */
+.milkdown hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 2em 0;
+}
+
+/* Table Toolbar */
+.table-toolbar {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.table-toolbar button {
+  width: 28px;
+  height: 24px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.table-toolbar button:hover {
+  background: var(--bg-hover);
+}
+
+.table-tb-sep {
+  width: 1px;
+  background: var(--border-color);
+  margin: 2px 2px;
+}
+
+/* Table */
+.milkdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+
+.milkdown th, .milkdown td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.milkdown th {
+  background: rgba(0,0,0,0.03);
+  font-weight: 600;
+}
+
+:root.dark .milkdown th {
+  background: rgba(255,255,255,0.04);
+}
+
+/* Link */
+.milkdown a {
+  color: #0969da;
+  text-decoration: none;
+}
+
+.milkdown a:hover {
+  text-decoration: underline;
+}
+
+/* Image */
+.milkdown img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+/* Strikethrough */
+.milkdown del {
+  color: var(--color-muted);
+}
+
+/* ==========================================
+   13. Theme Customization Variables
+   ========================================== */
+:root {
+  --editor-font-size: 16px;
+  --ui-font-size: 13px;
+  --sidebar-width: 260px;
+  --editor-max-width: 850px;
+  --editor-line-height: 1.8;
+  --tree-indent: 14px;
+  --tree-font-size: 13px;
+}
+
+.editor-wrapper .milkdown {
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  max-width: var(--editor-max-width);
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+}
+
+.tree-item {
+  font-size: var(--tree-font-size);
+}
+
+.file-tree ul {
+  padding-left: var(--tree-indent);
+}
+
+.outline-item {
+  font-size: var(--ui-font-size);
+}
+
+.sidebar-pane .pane-header {
+  font-size: var(--ui-font-size);
+}
+
+/* ==========================================
+   14. Context Menu Tooltip
+   ========================================== */
+.context-menu-item {
+  position: relative;
+}
+
+.context-menu-item .menu-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-text);
+  color: var(--bg-window);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 270;
+}
+
+.context-menu-item:hover .menu-tooltip {
+  display: block;
+  animation: tooltip-show 0.3s ease 0.6s forwards;
+}
+
+@keyframes tooltip-show {
+  0% { opacity: 0; display: block; }
+  1% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Submenu items show labels inline, not tooltips */
+.submenu-panel .context-menu-item .menu-tooltip {
+  display: none !important;
+}
+
+.submenu-panel .context-menu-item .submenu-label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   15. Settings Customization Controls
+   ========================================== */
+.customization-group {
+  margin-bottom: 12px;
+}
+
+.customization-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  gap: 12px;
+}
+
+.customization-row label {
+  font-size: 13px;
+  color: var(--color-text);
+  min-width: 120px;
+}
+
+.customization-row input[type="range"] {
+  flex: 1;
+  accent-color: #4a9eff;
+}
+
+.customization-row .range-value {
+  font-size: 12px;
+  color: var(--color-muted);
+  min-width: 36px;
+  text-align: right;
+}
+
+.shortcut-edit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  gap: 8px;
+}
+
+.shortcut-edit-row label {
+  font-size: 13px;
+  color: var(--color-text);
+  min-width: 100px;
+}
+
+.shortcut-input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: Consolas, monospace;
+  background: var(--bg-sidebar);
+  color: var(--color-text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.shortcut-input:focus {
+  outline: none;
+  border-color: #4a9eff;
+}
+
+.shortcut-input.recording {
+  border-color: #ff5f56;
+  background: rgba(255, 95, 86, 0.08);
+}
+
+.shortcut-reset-btn {
+  font-size: 11px;
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.shortcut-reset-btn:hover {
+  background: var(--bg-hover);
+  color: var(--color-text);
+}
+
+/* ==========================================
+   16. Code Block Language Indicator
+   ========================================== */
+.code-lang-indicator {
+  position: absolute;
+  font-size: 11px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--color-muted);
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 15;
+  transition: background 0.15s;
+}
+
+.code-lang-indicator:hover {
+  background: var(--bg-hover);
+  color: var(--color-text);
+}
+
+.code-lang-menu {
+  position: absolute;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  min-width: 130px;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 2px;
+}
+
+.code-lang-menu-item {
+  display: block;
+  width: 100%;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+
+.code-lang-menu-item:hover {
+  background: var(--bg-hover);
+}
+
+.code-lang-menu-item.active {
+  background: var(--bg-active);
+  font-weight: 500;
+}

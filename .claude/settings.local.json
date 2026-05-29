@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(node *)",
+      "Bash(xargs grep -li -E \"code.?block|codeBlock|code_block|CodeBlock\")",
+      "Bash(xargs grep -li \"CodeBlockLanguage\\\\|code-block-language\\\\|CodeBlock\")",
+      "Bash(npx tsc *)",
+      "Bash(npx electron-vite *)",
+      "Bash(xargs grep -li \"prism\\\\|highlight\\\\|Prism\\\\|Highlight\")",
+      "Bash(xargs grep -n \"prism\\\\|Prism\\\\|highlight\")",
+      "Bash(python3 *)"
+    ]
+  }
+}
