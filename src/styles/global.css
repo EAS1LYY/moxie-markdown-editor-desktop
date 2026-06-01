@@ -2,39 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ==========================================
-   1. CSS Variables (ported from prototype)
-   ========================================== */
-:root {
-  --bg-window: #ffffff;
-  --bg-body: #ebebeb;
-  --bg-sidebar: #fafaf9;
-  --bg-titlebar: #f3f3f3;
-  --bg-hover: #eaeaea;
-  --bg-active: #e0e0e0;
-  --color-text: #333333;
-  --color-muted: #888888;
-  --border-color: #e5e5e5;
-  --highlight-bg: #fff59d;
-  --font-main: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --sidebar-width: 260px;
+
+/* =========================================
+   Math (KaTeX) & Mermaid rendering
+   ========================================= */
+
+/* Hide math source text — zero visual space, present in DOM */
+.math-source {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  letter-spacing: 0 !important;
+  color: transparent !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: inline !important;
+  overflow: hidden !important;
 }
 
-/* Dark mode overrides */
-:root.dark {
-  --bg-window: #1e1e1e;
-  --bg-body: #2d2d2d;
-  --bg-sidebar: #252526;
-  --bg-titlebar: #323233;
-  --bg-hover: #3a3a3a;
-  --bg-active: #444444;
-  --color-text: #cccccc;
-  --color-muted: #888888;
-  --border-color: #404040;
-  --highlight-bg: #5a4a00;
+/* Inline KaTeX widget */
+.math-katex-inline { 
+  display: inline; 
+  vertical-align: middle; 
+}
+.math-katex-inline .katex { font-size: 1.1em; color: inherit; }
+
+/* Display KaTeX widget — block-level div, renders with displayMode:true */
+.math-katex-display {
+  display: block !important;
+  width: 100% !important;
+  text-align: center;
+  margin: 0.8em 0;
+  padding: 0.3em 0;
+  overflow-x: auto;
+}
+.math-katex-display .katex { font-size: 1.2em; color: inherit; }
+
+/* Mermaid: hide the source code block */
+.mermaid-source { 
+  display: block !important;
+  border: 0 !important; padding: 0 !important; margin: 0 !important;
+  height: 0 !important; overflow: hidden !important; opacity: 0 !important;
 }
 
-/* ==========================================
+/* Mermaid rendered widget — full-width block */
+.mermaid-render-widget {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  padding: 1.2em 1em;
+  margin: 0.6em 0 0.8em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg-card, #fafafa);
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #e0e0e0);
+  box-sizing: border-box;
+}
+.mermaid-render-widget svg { 
+  display: block; 
+  max-width: 100%; 
+  height: auto; 
+  margin: 0 auto; 
+}
+.mermaid-placeholder { 
+  padding: 20px; text-align: center; color: var(--color-muted); font-size: 13px; 
+}
+.mermaid-placeholder.mermaid-error { color: #e74c3c; }/* ==========================================
    2. Global Reset
    ========================================== */
 * {
@@ -1677,3 +1710,72 @@ blockquote.ProseMirror-selectednode {
    ========================================= */
 .app-window.has-tabs .tab-bar { order: 1; }
 .app-window.has-tabs .main-layout { order: 2; }
+/* =========================================
+   Math (KaTeX) & Mermaid rendering
+   ========================================= */
+
+/* Inline math: hide source text — keeps layout for cursor tracking */
+.math-source {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  letter-spacing: 0 !important;
+  color: transparent !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: inline !important;
+  overflow: hidden !important;
+}
+
+/* Inline KaTeX widget */
+.math-katex-inline { 
+  display: inline; 
+  vertical-align: middle; 
+}
+.math-katex-inline .katex { font-size: 1.1em; color: inherit; }
+
+/* Display math: hide the source paragraph */
+.math-block-source {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Display KaTeX widget (div, block-level, placed after hidden paragraph) */
+.math-katex-display {
+  text-align: center;
+  margin: 0.8em 0;
+  overflow-x: auto;
+  padding: 0.3em 0;
+}
+.math-katex-display .katex { font-size: 1.2em; color: inherit; }
+
+/* Mermaid: hide the source code block */
+.mermaid-source { 
+  border: 0 !important; padding: 0 !important; margin: 0 !important;
+  height: 0 !important; overflow: hidden !important; opacity: 0 !important;
+}
+
+/* Mermaid rendered widget */
+.mermaid-render-widget {
+  clear: both;
+  display: block !important;
+  padding: 1.2em 1em;
+  margin: 0.6em 0 0.8em 0;
+  overflow-x: auto;
+  background: var(--bg-card, #fafafa);
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #e0e0e0);
+}
+.mermaid-render-widget svg { 
+  display: block; 
+  max-width: 100%; 
+  height: auto; 
+  margin: 0 auto; 
+}
+.mermaid-placeholder { 
+  padding: 20px; text-align: center; color: var(--color-muted); font-size: 13px; 
+}
+.mermaid-placeholder.mermaid-error { color: #e74c3c; }

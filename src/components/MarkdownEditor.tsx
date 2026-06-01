@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState } from 'react'
+﻿import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
@@ -8,6 +8,7 @@ import { listener, listenerCtx } from '@milkdown/kit/plugin/listener'
 import { editorViewCtx } from '@milkdown/kit/core'
 import { getMarkdown } from '@milkdown/kit/utils'
 import { replaceAll, insert } from '@milkdown/kit/utils'
+import { closeHistory } from 'prosemirror-history'
 import { upload, uploadConfig } from '@milkdown/kit/plugin/upload'
 import { useEditorStore } from '../store/editorStore'
 import { placeholderPlugin } from '../editor-plugins/placeholder'
@@ -93,27 +94,20 @@ function MilkdownEditorInner() {
         try {
           ed.action(replaceAll(markdown))
 
-          let restoreSerial = 0
-          // Scroll to top after loading content
-          const wrapper = document.querySelector(".editor-wrapper") as HTMLElement | null
-          if (wrapper) wrapper.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
-          const restoreFocus = () => {
-            restoreSerial++
-            const cs = restoreSerial
-            setTimeout(() => {
-              if (cs !== restoreSerial) return
-              const pm = document.querySelector('.ProseMirror') as HTMLElement | null
-              if (pm && document.activeElement !== pm) { pm.setAttribute('contenteditable', 'true'); pm.focus() }
-            }, 50)
-          }
-          restoreFocus()
+          // Reset undo history for new file (prevents Ctrl+Z from reverting to previous file)
           setTimeout(() => {
-            const pm = document.querySelector('.ProseMirror') as HTMLElement | null
-            if (pm && document.activeElement !== pm) { pm.setAttribute('contenteditable', 'true'); pm.focus() }
-          }, 300)
+            const ed2 = get(); if (!ed2) return
+            try {
+              ed2.action((ctx: any) => {
+                const view = ctx.get(editorViewCtx)
+                if (view) view.dispatch(closeHistory(view.state.tr))
+                return true
+              })
+            } catch {}
+          }, 10)
         } catch {}
       },
-      (md: string) => {
+            (md: string) => {
         const ed = get(); if (!ed) return
         try {
           ed.action(insert(md))
