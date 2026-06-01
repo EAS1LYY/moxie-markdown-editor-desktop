@@ -41,6 +41,7 @@ export default function SearchPanel({ visible, onClose }: Props) {
     }
   }, [visible])
 
+  // Search within each text node to get correct document positions
   const doSearch = useCallback(() => {
     const view = contextMenuBridge.getView()
     if (!view || !query) { setMatches([]); setMatchCount(0); return }
@@ -52,18 +53,31 @@ export default function SearchPanel({ visible, onClose }: Props) {
     try {
       pattern = useRegex ? new RegExp(query, flags) : new RegExp(escapeRegex(query), flags)
     } catch { setMatches([]); setMatchCount(0); return }
-    const text = doc.textContent
-    let m: RegExpExecArray | null
-    while ((m = pattern.exec(text)) !== null) {
-      results.push({ from: m.index, to: m.index + m[0].length })
-      if (m[0].length === 0) break
-    }
+
+    // Search within each text node to maintain correct document positions
+    doc.descendants((node, pos) => {
+      if (!node.isText) return true
+      const text = node.text || ""
+      let m: RegExpExecArray | null
+      // Reset lastIndex for each text node
+      const localPattern = useRegex ? new RegExp(query, flags) : new RegExp(escapeRegex(query), flags)
+      while ((m = localPattern.exec(text)) !== null) {
+        results.push({ from: pos + m.index, to: pos + m.index + m[0].length })
+        if (m[0].length === 0) break
+      }
+      return true
+    })
+
     setMatches(results)
     setMatchCount(results.length)
     if (results.length > 0) { setMatchIndex(0); gotoMatch(results, 0) }
   }, [query, caseSensitive, useRegex])
 
-  useEffect(() => { doSearch() }, [query, caseSensitive, useRegex])
+  // Debounced search (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => doSearch(), 300)
+    return () => clearTimeout(timer)
+  }, [query, caseSensitive, useRegex])
 
   const gotoMatch = (ms: SearchMatch[], idx: number) => {
     const view = contextMenuBridge.getView()

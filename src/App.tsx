@@ -5,6 +5,9 @@ import MarkdownEditor from './components/MarkdownEditor'
 import SettingsDialog from './components/SettingsDialog'
 import TableDialog from './components/TableDialog'
 import ContextMenu from './components/ContextMenu'
+import TabBar from './components/TabBar'
+import GlobalSearch from './components/GlobalSearch'
+import ImageViewer from './components/ImageViewer'
 import { PromptDialog } from './components/PromptDialog'
 import { useEditorStore } from './store/editorStore'
 import { contextMenuBridge } from './editor-plugins/contextMenuBridge'
@@ -85,6 +88,7 @@ export default function App() {
   return (
     <div className="app-window" onDragOver={handleDragOver} onDrop={handleDrop}>
       <TitleBar />
+      <TabBar />
       <div className="main-layout">
         {sidebarVisible && <Sidebar />}
         <MarkdownEditor />
@@ -93,6 +97,8 @@ export default function App() {
       {showTableDialog && <TableDialog onInsert={handleTableInsert} onClose={closeTableDialog} />}
       <ContextMenu />
       <PromptDialog />
+      <GlobalSearch />
+      <ImageViewer />
     </div>
   )
 }

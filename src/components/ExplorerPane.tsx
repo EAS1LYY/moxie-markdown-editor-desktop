@@ -3,6 +3,7 @@ import FileTree from './FileTree'
 import { useEditorStore } from '../store/editorStore'
 import { showConfirm } from './PromptDialog'
 import type { FileInfo } from '../types/electron'
+import { Star } from 'lucide-react'
 
 interface Props {
   hidden: boolean
@@ -12,6 +13,9 @@ interface Props {
 export default function ExplorerPane({ hidden, onToggle }: Props) {
   const {
     rootFolderPath,
+    fileSort,
+    favorites,
+    toggleFavorite,
     activeFilePath,
     loadFileContent,
     isDirty,
@@ -22,7 +26,7 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
 
   useEffect(() => {
     if (rootFolderPath) {
-      window.electronAPI?.listDir(rootFolderPath).then(setFiles)
+      window.electronAPI?.listDir(rootFolderPath).then(f => setFiles(sortFiles(f, fileSort)))
     }
   }, [rootFolderPath])
 
@@ -58,12 +62,26 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
   return (
     <div className={`sidebar-pane${hidden ? ' hidden' : ''}`}>
       <div className="pane-header">
-        <span>Explorer</span>
+        <span>文件</span>
         <button className="pane-toggle-btn" onClick={onToggle}>
           {hidden ? '+' : '−'}
         </button>
       </div>
-      <div className="pane-content">
+      <div className="pane-content">        {favorites.length > 0 && (
+          <div className="favorites-section">
+            <div className="favorites-header">收藏</div>
+            {favorites.map(f => (
+              <div key={f} className="tree-item favorite-item" onClick={async () => {
+                const name = f.split(/[/\\]/).pop() || ''
+                const content = await window.electronAPI!.readFile(f)
+                loadFileContent(f, name, content)
+              }}>
+                <Star size={12} className="favorite-star active" />
+                <span className="tree-label">{f.split(/[/\\]/).pop()}</span>
+              </div>
+            ))}
+          </div>
+        )}
         {rootFolderPath ? (
           <FileTree
             items={files}
@@ -89,7 +107,14 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
   )
 }
 
-function updateChildren(
+
+function sortFiles(items: FileInfo[], mode: "name" | "date"): FileInfo[] {
+  const sorted = [...items].sort((a, b) => {
+    if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1
+    return a.name.localeCompare(b.name)
+  })
+  return sorted.map(f => f.children ? { ...f, children: sortFiles(f.children, mode) } : f)
+}function updateChildren(
   items: FileInfo[],
   targetPath: string,
   children: FileInfo[]

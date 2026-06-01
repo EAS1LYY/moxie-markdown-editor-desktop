@@ -151,13 +151,19 @@ export const defaultShortcuts: ShortcutDef[] = [
   { id: 'orderedList', label: '有序列表', keys: 'Mod-Shift-Key7', defaultKeys: 'Mod-Shift-Key7' },
   { id: 'taskList', label: '任务列表', keys: 'Mod-Shift-Key9', defaultKeys: 'Mod-Shift-Key9' },
   { id: 'hr', label: '水平分割线', keys: 'Mod-Shift-KeyH', defaultKeys: 'Mod-Shift-KeyH' },
+  { id: 'editorSearch', label: '编辑器内搜索', keys: 'Mod-KeyF', defaultKeys: 'Mod-KeyF' },
+  { id: 'globalSearch', label: '全局搜索', keys: 'Mod-Shift-KeyF', defaultKeys: 'Mod-Shift-KeyF' },
+  { id: 'toggleSidebar', label: '切换侧边栏', keys: 'Mod-KeyE', defaultKeys: 'Mod-KeyE' },
+  { id: 'toggleSourceView', label: '切换源码视图', keys: 'Mod-Slash', defaultKeys: 'Mod-Slash' },
+  { id: 'toggleFocusMode', label: '专注模式', keys: 'Mod-Shift-KeyP', defaultKeys: 'Mod-Shift-KeyP' },
 ]
 function loadShortcuts(): ShortcutDef[] {
   try {
     const saved = localStorage.getItem('md-editor-shortcuts')
     if (saved) {
       const parsed = JSON.parse(saved)
-      return defaultShortcuts.map(d => {
+      // Merge saved shortcuts with defaults (handles newly added shortcuts)
+      const merged = defaultShortcuts.map(d => {
         const found = parsed.find((p: any) => p.id === d.id)
         return found ? { ...d, keys: found.keys } : d
       })
@@ -192,6 +198,11 @@ export function addRecentFile(path: string, name: string) {
 
 // --- Image Save Mode ---
 export type ImageSaveMode = 'base64' | 'folder'
+export interface TabInfo { path: string | null; name: string; content: string; isDirty: boolean }
+export type FileSort = 'name' | 'date'
+
+function loadFavorites(): string[] { try { const s = localStorage.getItem('md-editor-favorites'); if (s) return JSON.parse(s) } catch {} return [] }
+function saveFavorites(favs: string[]) { localStorage.setItem('md-editor-favorites', JSON.stringify(favs)) }
 function loadImageSaveMode(): ImageSaveMode {
   return (localStorage.getItem("md-editor-image-save-mode") || "base64") as ImageSaveMode
 }
@@ -200,9 +211,16 @@ function saveImageSaveMode(mode: ImageSaveMode) {
 }
 
 // --- Spell Check ---
+
+export interface FeatureFlags { breadcrumbEnabled: boolean; tabBarEnabled: boolean; miniMapEnabled: boolean; globalSearchEnabled: boolean; imagePreviewEnabled: boolean; richTextCopyEnabled: boolean }
+function loadFeatures(): FeatureFlags { try { const s = localStorage.getItem('md-editor-features'); if (s) return JSON.parse(s) } catch {} return { breadcrumbEnabled: true, tabBarEnabled: true, miniMapEnabled: false, globalSearchEnabled: true, imagePreviewEnabled: true, richTextCopyEnabled: true } }
+function saveFeatures(f: FeatureFlags) { localStorage.setItem('md-editor-features', JSON.stringify(f)) }
 function loadSpellCheck(): boolean {
   return localStorage.getItem("md-editor-spell-check") !== "false"
 }
+
+function loadFileSort(): FileSort { return (localStorage.getItem('md-editor-file-sort') || 'name') as FileSort }
+function saveFileSort(sort: FileSort) { localStorage.setItem('md-editor-file-sort', sort) }
 function saveSpellCheck(enabled: boolean) {
   localStorage.setItem("md-editor-spell-check", String(enabled))
 }
@@ -220,6 +238,26 @@ export interface EditorStore {
   focusMode: boolean
   spellCheckEnabled: boolean
   imageSaveMode: ImageSaveMode
+  features: FeatureFlags
+  favorites: string[]
+  fileSort: FileSort
+  tabs: TabInfo[]
+  activeTabIndex: number
+  globalSearchQuery: string
+  showGlobalSearch: boolean
+  showImageViewer: string | null
+  toggleFeature: (key: keyof FeatureFlags) => void
+  setFeatures: (features: Partial<FeatureFlags>) => void
+  toggleFavorite: (path: string) => void
+  isFavorite: (path: string) => boolean
+  setFileSort: (sort: FileSort) => void
+  openTab: (path: string | null, name: string, content: string) => void
+  closeTab: (index: number) => void
+  setActiveTab: (index: number) => void
+  updateTabContent: (index: number, content: string) => void
+  updateTabDirty: (index: number, isDirty: boolean) => void
+  setShowGlobalSearch: (show: boolean) => void
+  setShowImageViewer: (url: string | null) => void
   customization: CustomizationSettings
   shortcuts: ShortcutDef[]
   _suppressDirtyCount: number
@@ -278,6 +316,14 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   focusMode: false,
   spellCheckEnabled: loadSpellCheck(),
   imageSaveMode: loadImageSaveMode(),
+  features: loadFeatures(),
+  favorites: loadFavorites(),
+  fileSort: loadFileSort(),
+  tabs: [],
+  activeTabIndex: -1,
+  globalSearchQuery: '',
+  showGlobalSearch: false,
+  showImageViewer: null,
   customization: loadCustomization(),
   shortcuts: loadShortcuts(),
   _suppressDirtyCount: 0,
@@ -337,7 +383,19 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     window.electronAPI?.setSpellCheck(enabled)
   },
 
-  setImageSaveMode: (mode) => {
+  toggleFeature: (key) => set(s => { const features = { ...s.features, [key]: !s.features[key] }; saveFeatures(features); return { features } }),
+  setFeatures: (partial) => set(s => { const features = { ...s.features, ...partial }; saveFeatures(features); return { features } }),
+  toggleFavorite: (path) => set(s => { const favs = s.favorites.includes(path) ? s.favorites.filter(f => f !== path) : [...s.favorites, path]; saveFavorites(favs); return { favorites: favs } }),
+  isFavorite: (path) => get().favorites.includes(path),
+  setFileSort: (sort) => { set({ fileSort: sort }); saveFileSort(sort) },
+  openTab: (path, name, content) => set(s => { const existing = s.tabs.findIndex(t => t.path === path && path !== null); if (existing >= 0) return { activeTabIndex: existing }; const tabs = [...s.tabs, { path, name, content, isDirty: false }]; return { tabs, activeTabIndex: tabs.length - 1 } }),
+  closeTab: (index) => set(s => { const tabs = s.tabs.filter((_: any, i: number) => i !== index); let ai = s.activeTabIndex; if (index < ai || ai >= tabs.length) ai = Math.max(0, ai - 1); if (tabs.length === 0) ai = -1; return { tabs, activeTabIndex: ai } }),
+  setActiveTab: (index) => set({ activeTabIndex: index }),
+  updateTabContent: (index, content) => set(s => { const tabs = s.tabs.map((t, i) => i === index ? { ...t, content } : t); return { tabs } }),
+  updateTabDirty: (index, isDirty) => set(s => { const tabs = s.tabs.map((t, i) => i === index ? { ...t, isDirty } : t); return { tabs } }),
+  setShowGlobalSearch: (show) => set({ showGlobalSearch: show }),
+  setShowImageViewer: (url) => set({ showImageViewer: url }),
+    setImageSaveMode: (mode) => {
     set({ imageSaveMode: mode })
     saveImageSaveMode(mode)
   },

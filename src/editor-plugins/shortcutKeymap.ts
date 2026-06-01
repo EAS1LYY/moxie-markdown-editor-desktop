@@ -92,7 +92,8 @@ function keyName(event: KeyboardEvent): string {
   if (event.altKey) parts.push('Alt')
   if (event.shiftKey) parts.push('Shift')
   let k = event.key
-  if (k.length === 1) k = k.toLowerCase()
+  if (k === '/') k = 'Slash'
+  else if (k.length === 1) k = k.toLowerCase()
   parts.push(k)
   return parts.join('-')
 }

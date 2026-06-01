@@ -75,7 +75,7 @@ export default function TitleBarDropdown() {
           {recent.length > 0 && (
             <>
               <div style={{ fontSize: 11, padding: '4px 12px', color: 'var(--color-muted)' }}>最近打开</div>
-              {recent.slice(0, 10).map((f) => (
+              {recent.slice(0, 20).map((f) => (
                 <button key={f.path} className={itemClass()} title={f.path} onClick={() => handleOpenRecent(f.path, f.name)}>
                   {f.name}
                 </button>

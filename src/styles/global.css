@@ -1435,7 +1435,7 @@ blockquote.ProseMirror-selectednode {
    Search Panel
    ========================================= */
 .search-panel {
-  position: absolute; top: 10px; right: 20px; z-index: 200;
+  position: fixed; top: 48px; right: 20px; z-index: 200;
   background: var(--bg-window); border: 1px solid var(--border-color);
   border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
   padding: 8px; min-width: 320px;
@@ -1550,3 +1550,130 @@ blockquote.ProseMirror-selectednode {
   font-family: "Cascadia Code", Consolas, monospace;
   font-size: 13px; color: var(--color-muted);
 }
+/* =========================================
+   Breadcrumb
+   ========================================= */
+.breadcrumb-bar { position: sticky; top: 0; left: 0; right: 0; z-index: 60;
+  padding: 6px 20px; font-size: 12px; color: var(--color-muted);
+  background: var(--bg-window); border-bottom: 1px solid var(--border-color);
+  display: flex; align-items: center; gap: 2px;
+}
+.breadcrumb-sep { color: var(--color-muted); opacity: 0.5; }
+.breadcrumb-item { cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+
+/* =========================================
+   Tab Bar
+   ========================================= */
+.tab-bar {
+  display: flex; background: var(--bg-titlebar); border-bottom: 1px solid var(--border-color);
+  overflow-x: auto; flex-shrink: 0;
+}
+.tab-item {
+  display: flex; align-items: center; padding: 4px 12px; font-size: 12px;
+  color: var(--color-muted); cursor: pointer; border-right: 1px solid var(--border-color);
+  min-width: 0; white-space: nowrap;
+}
+.tab-item.active { color: var(--color-text); background: var(--bg-window); }
+.tab-item:hover { background: var(--bg-hover); }
+.tab-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tab-dirty { color: #ff5f56; margin-right: 2px; }
+.tab-close {
+  background: none; border: none; color: var(--color-muted); cursor: pointer;
+  font-size: 14px; padding: 0 2px; margin-left: 6px; line-height: 1;
+}
+.tab-close:hover { color: var(--color-text); }
+
+
+
+
+/* =========================================
+   Mini Map
+   ========================================= */
+.minimap-container {
+  position: fixed; right: 8px; top: 50%; transform: translateY(-50%);
+  z-index: 80; border: 1px solid var(--border-color); border-radius: 4px;
+  overflow: hidden; user-select: none; background: var(--bg-sidebar); opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.minimap-container:hover { opacity: 1; }
+
+.minimap-block { border-radius: 1px; }
+.minimap-heading { background: var(--color-text); opacity: 0.6; }
+.minimap-code { background: #4a9eff; opacity: 0.5; }
+.minimap-text { background: var(--color-muted); opacity: 0.3; }
+.minimap-canvas { display: block; cursor: pointer; width: 80px; }.minimap-viewport { background: rgba(128,128,128,0.3); border: 1px solid rgba(128,128,128,0.5); cursor: grab; }.minimap-viewport:active { cursor: grabbing; }
+
+/* =========================================
+   Global Search
+   ========================================= */
+.global-search-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4);
+  z-index: 400; display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 80px;
+}
+.global-search-panel {
+  background: var(--bg-window); border: 1px solid var(--border-color);
+  border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  width: 600px; max-height: 70vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.global-search-header {
+  display: flex; padding: 12px; gap: 8px; border-bottom: 1px solid var(--border-color);
+}
+.global-search-input {
+  flex: 1; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px;
+  font-size: 14px; background: var(--bg-sidebar); color: var(--color-text); outline: none;
+}
+.global-search-input:focus { border-color: #4a9eff; }
+.global-search-btn {
+  padding: 8px 16px; border: 1px solid var(--border-color); border-radius: 6px;
+  background: var(--bg-hover); color: var(--color-text); cursor: pointer; font-size: 14px;
+}
+.global-search-btn:hover { background: var(--bg-active); }
+.global-search-results { overflow-y: auto; padding: 8px; }
+.global-search-result {
+  padding: 8px 12px; cursor: pointer; border-radius: 4px; display: flex; gap: 12px;
+  align-items: baseline;
+}
+.global-search-result:hover { background: var(--bg-hover); }
+.gsr-file { color: var(--color-muted); font-size: 11px; white-space: nowrap; min-width: 100px; }
+.gsr-text { font-size: 13px; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gsr-empty { padding: 24px; text-align: center; color: var(--color-muted); }
+
+/* =========================================
+   Image Viewer
+   ========================================= */
+.image-viewer-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+}
+.image-viewer-content { position: relative; max-width: 90vw; max-height: 90vh; }
+.image-viewer-img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 4px; }
+.image-viewer-close {
+  position: absolute; top: -12px; right: -12px; width: 28px; height: 28px;
+  border-radius: 50%; border: none; background: var(--bg-window); color: var(--color-text);
+  font-size: 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+/* =========================================
+   Favorites
+   ========================================= */
+.favorites-section { border-bottom: 1px solid var(--border-color); padding: 4px 0; margin-bottom: 4px; }
+.favorites-header { font-size: 11px; color: var(--color-muted); padding: 2px 12px; text-transform: uppercase; }
+.favorite-item { display: flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.favorite-item:hover { background: var(--bg-hover); }
+.favorite-star { color: var(--color-muted); flex-shrink: 0; }
+.favorite-star.active { color: #ffbd2e; fill: #ffbd2e; }
+
+/* =========================================
+   Section Fold
+   ========================================= */
+.milkdown h1[data-folded], .milkdown h2[data-folded],
+.milkdown h3[data-folded], .milkdown h4[data-folded] { cursor: pointer; }
+.milkdown h1[data-folded]::before, .milkdown h2[data-folded]::before,
+.milkdown h3[data-folded]::before { content: ">  "; color: var(--color-muted); font-size: 0.7em; }
+
+/* =========================================
+   TitleBar tweaks for TabBar layout
+   ========================================= */
+.app-window.has-tabs .tab-bar { order: 1; }
+.app-window.has-tabs .main-layout { order: 2; }

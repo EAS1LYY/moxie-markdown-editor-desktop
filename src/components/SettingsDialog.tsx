@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import {
   useEditorStore, themePresets, getActiveTheme, applyTheme,
   getThemeMode, setThemeMode,
-  type CustomizationSettings, type ImageSaveMode,
+  type CustomizationSettings, type ImageSaveMode, type FeatureFlags, type FileSort,
 } from '../store/editorStore'
 
 export default function SettingsDialog() {
@@ -17,8 +17,12 @@ export default function SettingsDialog() {
   const setSpellCheck = useEditorStore((s) => s.setSpellCheck)
   const imageSaveMode = useEditorStore((s) => s.imageSaveMode)
   const setImageSaveMode = useEditorStore((s) => s.setImageSaveMode)
+  const features = useEditorStore((s) => s.features)
+  const toggleFeature = useEditorStore((s) => s.toggleFeature)
+  const fileSort = useEditorStore((s) => s.fileSort)
+  const setFileSort = useEditorStore((s) => s.setFileSort)
 
-  const [activeTab, setActiveTab] = useState<'theme' | 'appearance' | 'shortcuts'>('theme')
+  const [activeTab, setActiveTab] = useState<'theme' | 'appearance' | 'shortcuts' | 'features'>('theme')
   const [activeName, setActiveName] = useState(() => getActiveTheme())
   const [localThemeMode, setLocalThemeMode] = useState(() => getThemeMode())
   const [recordingId, setRecordingId] = useState<string | null>(null)
@@ -64,10 +68,11 @@ export default function SettingsDialog() {
     setThemeMode(mode)
   }
 
-  const tabs = [
+    const tabs: Array<{ id: string; label: string }> = [
     { id: 'theme' as const, label: '主题' },
     { id: 'appearance' as const, label: '外观' },
     { id: 'shortcuts' as const, label: '快捷键' },
+    { id: 'features' as const, label: '功能' },
   ]
 
   const tabBarStyle: React.CSSProperties = {
@@ -196,7 +201,34 @@ export default function SettingsDialog() {
           </div>
         )}
 
-        {activeTab === 'shortcuts' && (
+
+        {activeTab === 'features' && (
+          <div className="settings-section">
+            <div className="settings-section-title">功能开关</div>
+            {([ 
+              ['breadcrumbEnabled', '面包屑导航'],              ['tabBarEnabled', '多标签页'],
+              ['miniMapEnabled', '迷你地图'],
+             ['imagePreviewEnabled', '图片预览'],
+              ['richTextCopyEnabled', '富文本复制'],
+            ] as [keyof FeatureFlags, string][]).map(([key, label]) => (
+              <div key={key} className="customization-row">
+                <label>{label}</label>
+                <input type="checkbox" checked={features[key] as boolean}
+                  onChange={() => toggleFeature(key)} />
+              </div>
+            ))}
+            <div className="context-menu-separator" style={{ margin: '8px 0' }} />
+            <div className="settings-section-title" style={{ marginTop: 8 }}>文件排序</div>
+            <div className="customization-row">
+              <label>排序方式</label>
+              <select value={fileSort} onChange={(e) => setFileSort(e.target.value as FileSort)}
+                style={{ padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-color)', background: 'var(--bg-sidebar)', color: 'var(--color-text)' }}>
+                <option value="name">按名称</option>
+                <option value="date">按日期</option>
+              </select>
+            </div>
+          </div>
+        )}        {activeTab === 'shortcuts' && (
           <div className="settings-section">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <div className="settings-section-title" style={{ marginBottom: 0 }}>快捷键</div>
@@ -207,7 +239,7 @@ export default function SettingsDialog() {
                 <label>{s.label}</label>
                 <input
                   className={'shortcut-input' + (recordingId === s.id ? ' recording' : '')}
-                  value={recordingId === s.id ? '按下组合键...' : s.keys.replace(/Key/g, '').replace(/-/g, ' + ')}
+                  value={recordingId === s.id ? '按下组合键...' : s.keys.replace(/Key/g, '').replace(/Slash/g, '/').replace(/-/g, ' + ')}
                   readOnly
                   onClick={() => handleShortcutClick(s.id)}
                 />
