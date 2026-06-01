@@ -28,4 +28,15 @@ export interface ElectronAPI {
   onMenuSaveFile: (callback: () => void) => void
   onPrintTrigger: (callback: () => void) => void
   removeMenuListeners: () => void
+  onFileDrop: (callback: (filePath: string) => void) => void
+  removeFileDropListener: () => void
+  saveImage: (sourcePath: string, base64: string) => Promise<string | null>
+  getImageFolder: () => Promise<string | null>
+  setSpellCheck: (enabled: boolean) => void
+}
+
+declare global {
+  interface Window {
+    electronAPI: ElectronAPI
+  }
 }

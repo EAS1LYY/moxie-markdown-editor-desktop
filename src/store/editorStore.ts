@@ -2,6 +2,7 @@ import { create } from 'zustand'
 
 type GetMarkdownFn = () => string
 type SetMarkdownFn = (markdown: string) => void
+type InsertMarkdownFn = (markdown: string) => void
 
 export interface ThemePreset {
   name: string
@@ -11,8 +12,7 @@ export interface ThemePreset {
 
 export const themePresets: ThemePreset[] = [
   {
-    name: 'light',
-    label: '明亮',
+    name: 'light', label: '明亮',
     variables: {
       '--bg-window': '#ffffff', '--bg-body': '#ebebeb',
       '--bg-sidebar': '#fafaf9', '--bg-titlebar': '#f3f3f3',
@@ -22,8 +22,7 @@ export const themePresets: ThemePreset[] = [
     }
   },
   {
-    name: 'dark',
-    label: '暗色',
+    name: 'dark', label: '暗色',
     variables: {
       '--bg-window': '#1e1e1e', '--bg-body': '#2d2d2d',
       '--bg-sidebar': '#252526', '--bg-titlebar': '#323233',
@@ -33,8 +32,7 @@ export const themePresets: ThemePreset[] = [
     }
   },
   {
-    name: 'sepia',
-    label: '护眼',
+    name: 'sepia', label: '护眼',
     variables: {
       '--bg-window': '#f4ecd8', '--bg-body': '#e8dcc8',
       '--bg-sidebar': '#efe6d5', '--bg-titlebar': '#e5d5bc',
@@ -44,8 +42,7 @@ export const themePresets: ThemePreset[] = [
     }
   },
   {
-    name: 'nord',
-    label: 'Nord',
+    name: 'nord', label: 'Nord',
     variables: {
       '--bg-window': '#2e3440', '--bg-body': '#3b4252',
       '--bg-sidebar': '#353b49', '--bg-titlebar': '#434c5e',
@@ -56,10 +53,27 @@ export const themePresets: ThemePreset[] = [
   }
 ]
 
+// --- Theme management ---
 let _activeTheme = localStorage.getItem('md-editor-theme') || 'light'
+let _themeMode: "manual" | "auto" = (localStorage.getItem("md-editor-theme-mode") || "manual") as "manual" | "auto"
 
-export function getActiveTheme(): string {
-  return _activeTheme
+export function getActiveTheme(): string { return _activeTheme }
+export function getThemeMode(): "manual" | "auto" { return _themeMode }
+
+export function setThemeMode(mode: "manual" | "auto") {
+  _themeMode = mode
+  localStorage.setItem("md-editor-theme-mode", mode)
+  if (mode === "auto") followSystemTheme()
+}
+
+export function followSystemTheme() {
+  if (_themeMode !== "auto") return
+  const mq = window.matchMedia("(prefers-color-scheme: dark)")
+  applyTheme(mq.matches ? "dark" : "light")
+}
+
+if (typeof window !== "undefined") {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => followSystemTheme())
 }
 
 export function applyTheme(name: string) {
@@ -71,9 +85,7 @@ export function applyTheme(name: string) {
   Object.entries(preset.variables).forEach(([key, val]) => {
     root.style.setProperty(key, val)
   })
-  // Update theme class for CSS scoping
   root.setAttribute('data-theme', name)
-  // Keep dark class for backward compatibility
   if (name === 'dark' || name === 'nord') {
     root.classList.add('dark')
   } else {
@@ -82,8 +94,8 @@ export function applyTheme(name: string) {
 }
 
 export function initTheme() {
-  applyTheme(_activeTheme)
-  // Apply customization on load
+  if (_themeMode === "auto") followSystemTheme()
+  else applyTheme(_activeTheme)
   const c = loadCustomization()
   const root = document.documentElement
   root.style.setProperty('--editor-font-size', c.editorFontSize + 'px')
@@ -95,6 +107,7 @@ export function initTheme() {
   root.style.setProperty('--tree-font-size', c.treeFontSize + 'px')
 }
 
+// --- Customization ---
 export interface CustomizationSettings {
   editorFontSize: number
   uiFontSize: number
@@ -106,13 +119,8 @@ export interface CustomizationSettings {
 }
 
 export const defaultCustomization: CustomizationSettings = {
-  editorFontSize: 16,
-  uiFontSize: 13,
-  sidebarWidth: 260,
-  editorMaxWidth: 850,
-  editorLineHeight: 1.8,
-  treeIndent: 14,
-  treeFontSize: 13
+  editorFontSize: 16, uiFontSize: 13, sidebarWidth: 260,
+  editorMaxWidth: 850, editorLineHeight: 1.8, treeIndent: 14, treeFontSize: 13
 }
 
 function loadCustomization(): CustomizationSettings {
@@ -122,18 +130,14 @@ function loadCustomization(): CustomizationSettings {
   } catch {}
   return { ...defaultCustomization }
 }
-
 function saveCustomization(s: CustomizationSettings) {
   localStorage.setItem('md-editor-customization', JSON.stringify(s))
 }
 
+// --- Shortcuts ---
 export interface ShortcutDef {
-  id: string
-  label: string
-  keys: string  // e.g. "Mod-KeyB"
-  defaultKeys: string
+  id: string; label: string; keys: string; defaultKeys: string
 }
-
 export const defaultShortcuts: ShortcutDef[] = [
   { id: 'bold', label: '粗体', keys: 'Mod-KeyB', defaultKeys: 'Mod-KeyB' },
   { id: 'italic', label: '斜体', keys: 'Mod-KeyI', defaultKeys: 'Mod-KeyI' },
@@ -143,44 +147,86 @@ export const defaultShortcuts: ShortcutDef[] = [
   { id: 'heading2', label: '二级标题', keys: 'Mod-Shift-Key2', defaultKeys: 'Mod-Shift-Key2' },
   { id: 'heading3', label: '三级标题', keys: 'Mod-Shift-Key3', defaultKeys: 'Mod-Shift-Key3' },
   { id: 'blockquote', label: '引用', keys: 'Mod-Shift-KeyB', defaultKeys: 'Mod-Shift-KeyB' },
-  { id: 'bulletList', label: '无序列表', keys: 'Mod-Shift-KeyU', defaultKeys: 'Mod-Shift-KeyU' },
-  { id: 'orderedList', label: '有序列表', keys: 'Mod-Shift-KeyO', defaultKeys: 'Mod-Shift-KeyO' },
-  { id: 'codeBlock', label: '代码块', keys: 'Mod-Shift-KeyC', defaultKeys: 'Mod-Shift-KeyC' },
-  { id: 'horizontalRule', label: '水平线', keys: 'Mod-Shift-KeyH', defaultKeys: 'Mod-Shift-KeyH' },
+  { id: 'bulletList', label: '无序列表', keys: 'Mod-Shift-Key8', defaultKeys: 'Mod-Shift-Key8' },
+  { id: 'orderedList', label: '有序列表', keys: 'Mod-Shift-Key7', defaultKeys: 'Mod-Shift-Key7' },
+  { id: 'taskList', label: '任务列表', keys: 'Mod-Shift-Key9', defaultKeys: 'Mod-Shift-Key9' },
+  { id: 'hr', label: '水平分割线', keys: 'Mod-Shift-KeyH', defaultKeys: 'Mod-Shift-KeyH' },
 ]
-
 function loadShortcuts(): ShortcutDef[] {
   try {
     const saved = localStorage.getItem('md-editor-shortcuts')
     if (saved) {
       const parsed = JSON.parse(saved)
       return defaultShortcuts.map(d => {
-        const found = parsed.find((p: ShortcutDef) => p.id === d.id)
+        const found = parsed.find((p: any) => p.id === d.id)
         return found ? { ...d, keys: found.keys } : d
       })
     }
   } catch {}
   return defaultShortcuts.map(d => ({ ...d }))
 }
-
 function saveShortcuts(shortcuts: ShortcutDef[]) {
   localStorage.setItem('md-editor-shortcuts', JSON.stringify(shortcuts))
 }
 
-interface EditorStore {
+// --- Recent Files ---
+export interface RecentFile { path: string; name: string }
+const MAX_RECENT = 20
+
+function loadRecentFiles(): RecentFile[] {
+  try {
+    const saved = localStorage.getItem('md-editor-recent')
+    if (saved) return JSON.parse(saved)
+  } catch {}
+  return []
+}
+function saveRecentFiles(files: RecentFile[]) {
+  localStorage.setItem('md-editor-recent', JSON.stringify(files))
+}
+export function getRecentFiles(): RecentFile[] { return loadRecentFiles() }
+export function addRecentFile(path: string, name: string) {
+  const files = loadRecentFiles().filter(f => f.path !== path)
+  files.unshift({ path, name })
+  saveRecentFiles(files.slice(0, MAX_RECENT))
+}
+
+// --- Image Save Mode ---
+export type ImageSaveMode = 'base64' | 'folder'
+function loadImageSaveMode(): ImageSaveMode {
+  return (localStorage.getItem("md-editor-image-save-mode") || "base64") as ImageSaveMode
+}
+function saveImageSaveMode(mode: ImageSaveMode) {
+  localStorage.setItem("md-editor-image-save-mode", mode)
+}
+
+// --- Spell Check ---
+function loadSpellCheck(): boolean {
+  return localStorage.getItem("md-editor-spell-check") !== "false"
+}
+function saveSpellCheck(enabled: boolean) {
+  localStorage.setItem("md-editor-spell-check", String(enabled))
+}
+
+// --- Store ---
+export interface EditorStore {
   activeFilePath: string | null
   activeFileName: string
   isDirty: boolean
   rootFolderPath: string | null
   showSettings: boolean
   showTableDialog: boolean
-  _suppressDirtyCount: number
-  _suppressDirtySerial: number
+  sidebarVisible: boolean
+  sourceView: boolean
+  focusMode: boolean
+  spellCheckEnabled: boolean
+  imageSaveMode: ImageSaveMode
   customization: CustomizationSettings
   shortcuts: ShortcutDef[]
+  _suppressDirtyCount: number
+  _suppressDirtySerial: number
 
-  setActiveFile: (path: string, name: string) => void
-  loadFileContent: (path: string, name: string, content: string) => void
+  setActiveFile: (path: string | null, name: string) => void
+  loadFileContent: (path: string | null, name: string, content: string) => void
   markDirty: () => void
   markClean: () => void
   setRootFolder: (path: string) => void
@@ -188,18 +234,32 @@ interface EditorStore {
   openTableDialog: () => void
   closeTableDialog: () => void
 
+  // Sidebar
+  toggleSidebar: () => void
+  setSidebarVisible: (visible: boolean) => void
+  // Source view
+  toggleSourceView: () => void
+  setSourceView: (on: boolean) => void
+  // Focus mode
+  toggleFocusMode: () => void
+  setFocusMode: (on: boolean) => void
+  // Spell check
+  setSpellCheck: (enabled: boolean) => void
+  // Image save mode
+  setImageSaveMode: (mode: ImageSaveMode) => void
+
+  openFolder: () => Promise<void>
   openFile: () => Promise<void>
   saveFile: () => Promise<void>
   saveFileAs: () => Promise<void>
   newFile: () => void
-  openFolder: () => Promise<void>
 
   getMarkdown: GetMarkdownFn
   setMarkdown: SetMarkdownFn
-  insertMarkdown: (markdown: string) => void
-  registerEditor: (getter: GetMarkdownFn, setter: SetMarkdownFn, inserter?: (md: string) => void) => void
+  insertMarkdown: InsertMarkdownFn
+  registerEditor: (getter: GetMarkdownFn, setter: SetMarkdownFn, inserter?: InsertMarkdownFn) => void
 
-  setCustomization: (s: Partial<CustomizationSettings>) => void
+  setCustomization: (partial: Partial<CustomizationSettings>) => void
   resetCustomization: () => void
   applyCustomization: () => void
   setShortcuts: (shortcuts: ShortcutDef[]) => void
@@ -213,10 +273,15 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   rootFolderPath: null,
   showSettings: false,
   showTableDialog: false,
-  _suppressDirtyCount: 0,
-  _suppressDirtySerial: 0,
+  sidebarVisible: true,
+  sourceView: false,
+  focusMode: false,
+  spellCheckEnabled: loadSpellCheck(),
+  imageSaveMode: loadImageSaveMode(),
   customization: loadCustomization(),
   shortcuts: loadShortcuts(),
+  _suppressDirtyCount: 0,
+  _suppressDirtySerial: 0,
 
   setActiveFile: (path, name) =>
     set({ activeFilePath: path, activeFileName: name, isDirty: false }),
@@ -231,10 +296,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       _suppressDirtySerial: serial
     })
     get().setMarkdown(content)
-    // Deferred reset: wait for all async Milkdown listeners to settle
+    // Add to recent files
+    if (path) addRecentFile(path, name)
     setTimeout(() => {
       const current = get()._suppressDirtySerial
-      // Only reset if no newer loadFileContent/loadFileContent was called
       if (current === serial) {
         const cnt = get()._suppressDirtyCount - 1
         set({ _suppressDirtyCount: Math.max(0, cnt), isDirty: false })
@@ -253,13 +318,35 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   openTableDialog: () => set({ showTableDialog: true }),
   closeTableDialog: () => set({ showTableDialog: false }),
 
+  toggleSidebar: () => set(s => ({ sidebarVisible: !s.sidebarVisible })),
+  setSidebarVisible: (visible) => set({ sidebarVisible: visible }),
+
+  toggleSourceView: () => set(s => ({ sourceView: !s.sourceView })),
+  setSourceView: (on) => set({ sourceView: on }),
+
+  toggleFocusMode: () => set(s => ({ focusMode: !s.focusMode })),
+  setFocusMode: (on) => set({ focusMode: on }),
+
+  setSpellCheck: (enabled) => {
+    set({ spellCheckEnabled: enabled })
+    saveSpellCheck(enabled)
+    // Sync to ProseMirror
+    const pm = document.querySelector(".ProseMirror") as HTMLElement | null
+    if (pm) pm.setAttribute("spellcheck", enabled ? "true" : "false")
+    // Sync to Electron
+    window.electronAPI?.setSpellCheck(enabled)
+  },
+
+  setImageSaveMode: (mode) => {
+    set({ imageSaveMode: mode })
+    saveImageSaveMode(mode)
+  },
+
   openFolder: async () => {
     const api = window.electronAPI
     if (!api) return
     const folder = await api.selectFolder()
-    if (folder) {
-      set({ rootFolderPath: folder })
-    }
+    if (folder) { set({ rootFolderPath: folder }) }
   },
 
   openFile: async () => {
@@ -281,6 +368,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     if (savedPath) {
       const name = savedPath.split(/[/\\]/).pop() || '未命名'
       set({ activeFilePath: savedPath, activeFileName: name, isDirty: false })
+      addRecentFile(savedPath, name)
     }
   },
 
@@ -292,6 +380,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     if (savedPath) {
       const name = savedPath.split(/[/\\]/).pop() || '未命名'
       set({ activeFilePath: savedPath, activeFileName: name, isDirty: false })
+      addRecentFile(savedPath, name)
     }
   },
 
@@ -301,6 +390,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       activeFilePath: null,
       activeFileName: '未命名',
       isDirty: false,
+      sourceView: false,
       _suppressDirtyCount: get()._suppressDirtyCount + 1,
       _suppressDirtySerial: serial
     })
@@ -329,13 +419,11 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     saveCustomization(next)
     get().applyCustomization()
   },
-
   resetCustomization: () => {
     set({ customization: { ...defaultCustomization } })
     saveCustomization({ ...defaultCustomization })
     get().applyCustomization()
   },
-
   applyCustomization: () => {
     const c = get().customization
     const root = document.documentElement
@@ -352,7 +440,6 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     set({ shortcuts })
     saveShortcuts(shortcuts)
   },
-
   resetShortcuts: () => {
     const reset = defaultShortcuts.map(d => ({ ...d }))
     set({ shortcuts: reset })

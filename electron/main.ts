@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, dialog, Menu } from 'electron'
 import { join } from 'path'
-import { readFile, writeFile, readdir, stat } from 'fs/promises'
+import { readFile, writeFile, readdir, stat, mkdir } from 'fs/promises'
 import { createMenu } from './menu'
 
 let mainWindow: BrowserWindow | null = null
@@ -71,8 +71,8 @@ const DEFAULT_EXPORT_CSS = `
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
+    width: 1100,
+    height: 750,
     minWidth: 900,
     minHeight: 600,
     frame: false,
@@ -193,15 +193,9 @@ ipcMain.handle('file:selectFolder', async () => {
 })
 
 // Window controls
-ipcMain.on('window:minimize', () => mainWindow?.minimize())
-ipcMain.on('window:maximize', () => {
-  if (mainWindow?.isMaximized()) {
-    mainWindow.unmaximize()
-  } else {
-    mainWindow?.maximize()
-  }
-})
-ipcMain.on('window:close', () => mainWindow?.close())
+ipcMain.on('window:minimize', (event) => BrowserWindow.fromWebContents(event.sender)?.minimize())
+ipcMain.on('window:maximize', (event) => { const win = BrowserWindow.fromWebContents(event.sender); if (win?.isMaximized()) { win.unmaximize() } else { win?.maximize() } })
+ipcMain.on('window:close', (event) => BrowserWindow.fromWebContents(event.sender)?.close())
 ipcMain.on('window:new', () => createWindow())
 
 // Export: HTML (accepts pre-rendered HTML body from editor + optional CSS)

@@ -677,6 +677,7 @@ body {
   flex: 1;
   overflow-y: auto;
   scroll-behavior: smooth;
+  scroll-padding-top: 60px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1428,4 +1429,124 @@ blockquote.ProseMirror-selectednode {
 .code-lang-menu-item.active {
   background: var(--bg-active);
   font-weight: 500;
+}
+
+/* =========================================
+   Search Panel
+   ========================================= */
+.search-panel {
+  position: absolute; top: 10px; right: 20px; z-index: 200;
+  background: var(--bg-window); border: 1px solid var(--border-color);
+  border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  padding: 8px; min-width: 320px;
+}
+.search-row { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+.search-icon { color: var(--color-muted); flex-shrink: 0; }
+.search-input {
+  flex: 1; min-width: 0; padding: 4px 8px;
+  border: 1px solid var(--border-color); border-radius: 4px;
+  font-size: 13px; background: var(--bg-sidebar);
+  color: var(--color-text); outline: none; font-family: var(--font-main);
+}
+.search-input:focus { border-color: #4a9eff; }
+.search-count { font-size: 11px; color: var(--color-muted); min-width: 30px; text-align: center; }
+.search-nav-btn, .search-toggle-btn, .search-close-btn {
+  background: transparent; border: 1px solid transparent; border-radius: 4px;
+  padding: 3px 6px; cursor: pointer; color: var(--color-muted);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  font-family: var(--font-main);
+}
+.search-nav-btn:hover, .search-toggle-btn:hover, .search-close-btn:hover {
+  background: var(--bg-hover); color: var(--color-text);
+}
+.search-toggle-btn.active { background: var(--bg-active); color: var(--color-text); border-color: var(--border-color); }
+.search-replace-btn {
+  background: var(--bg-hover); border: 1px solid var(--border-color);
+  border-radius: 4px; padding: 3px 10px; font-size: 12px;
+  cursor: pointer; color: var(--color-text); font-family: var(--font-main);
+}
+.search-replace-btn:hover { background: var(--bg-active); }
+
+/* =========================================
+   Floating Toolbar
+   ========================================= */
+.floating-toolbar {
+  position: fixed; z-index: 500; display: flex; gap: 2px;
+  background: var(--bg-window); border: 1px solid var(--border-color);
+  border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  padding: 4px; white-space: nowrap; pointer-events: auto;
+  max-width: calc(100vw - 20px); overflow-x: auto;
+}
+.ft-btn {
+  background: transparent; border: none; border-radius: 6px;
+  padding: 6px 8px; cursor: pointer; color: var(--color-text);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.ft-btn:hover { background: var(--bg-hover); }
+
+/* =========================================
+   Focus Mode
+   ========================================= */
+.editor-wrapper.focus-mode .milkdown { max-width: 700px; }
+.focus-layout .sidebar { display: none; }
+
+/* =========================================
+   Source View
+   ========================================= */
+.source-view-container {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--bg-window); width: 100%; max-width: var(--editor-max-width);
+  margin: 0 auto; padding: 20px 0; display: flex; flex-direction: column; height: 100%;
+}
+.source-view-textarea {
+  flex: 1; width: 100%; min-height: 400px; padding: 16px;
+  border: 1px solid var(--border-color); border-radius: 8px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: var(--editor-font-size); line-height: var(--editor-line-height);
+  color: var(--color-text); background: var(--bg-sidebar);
+  resize: none; outline: none; tab-size: 2;
+}
+.source-view-textarea:focus { border-color: #4a9eff; }
+.source-view-hint {
+  font-size: 11px; color: var(--color-muted); text-align: center; padding: 8px 0;
+}
+
+/* =========================================
+   Math (LaTeX)
+   ========================================= */
+.math-inline {
+  font-family: "KaTeX_Main", "Times New Roman", serif; font-style: italic;
+  background: rgba(74,158,255,0.08); padding: 2px 4px; border-radius: 3px;
+}
+.math-display {
+  display: block; text-align: center; margin: 16px 0; padding: 12px;
+  background: rgba(74,158,255,0.05); border-radius: 6px;
+  font-family: "KaTeX_Main", "Times New Roman", serif;
+}
+
+/* =========================================
+   Mermaid Diagrams
+   ========================================= */
+.mermaid-diagram {
+  display: block; background: var(--bg-sidebar);
+  border: 1px solid var(--border-color); border-radius: 8px;
+  padding: 16px; margin: 16px 0; overflow-x: auto; text-align: center;
+}
+
+/* =========================================
+   Spell Check
+   ========================================= */
+[spellcheck="true"]::spelling-error {
+  text-decoration: wavy underline; text-decoration-color: #ff5f56;
+}
+
+/* =========================================
+   YAML Frontmatter
+   ========================================= */
+.milkdown .frontmatter {
+  background: var(--bg-sidebar); border: 1px solid var(--border-color);
+  border-radius: 6px; padding: 12px; margin-bottom: 16px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13px; color: var(--color-muted);
 }

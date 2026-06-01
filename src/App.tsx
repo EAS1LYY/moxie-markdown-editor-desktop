@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useCallback } from 'react'
 import TitleBar from './components/TitleBar'
 import Sidebar from './components/Sidebar'
 import MarkdownEditor from './components/MarkdownEditor'
@@ -17,6 +17,8 @@ export default function App() {
   const showSettings = useEditorStore((s) => s.showSettings)
   const showTableDialog = useEditorStore((s) => s.showTableDialog)
   const closeTableDialog = useEditorStore((s) => s.closeTableDialog)
+  const sidebarVisible = useEditorStore((s) => s.sidebarVisible)
+  const loadFileContent = useEditorStore((s) => s.loadFileContent)
 
   // Native menu event listeners
   useEffect(() => {
@@ -38,6 +40,28 @@ export default function App() {
     document.title = `${activeFileName}${suffix} - Markdown Editor`
   }, [activeFileName, isDirty])
 
+
+  // Drag and drop file open
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.dataTransfer) { e.dataTransfer.dropEffect = "copy" }
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const file = e.dataTransfer?.files?.[0]
+    if (!file) return
+    const filePath = (file as any).path
+    if (!filePath) return
+    const name = filePath.split(/[/\\]/).pop() || "Untitled"
+    const api = window.electronAPI
+    if (!api) return
+    api.readFile(filePath).then((content) => {
+      useEditorStore.getState().loadFileContent(filePath, name, content)
+    })
+  }, [])
   const handleTableInsert = (rows: number, cols: number) => {
     const header = '|' + Array(cols).fill(' Header ').join('|') + '|'
     const sep = '|' + Array(cols).fill(' ------ ').join('|') + '|'
@@ -59,10 +83,10 @@ export default function App() {
   }, [isDirty])
 
   return (
-    <div className="app-window">
+    <div className="app-window" onDragOver={handleDragOver} onDrop={handleDrop}>
       <TitleBar />
       <div className="main-layout">
-        <Sidebar />
+        {sidebarVisible && <Sidebar />}
         <MarkdownEditor />
       </div>
       {showSettings && <SettingsDialog />}

@@ -21,5 +21,10 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
     electron.ipcRenderer.removeAllListeners("menu:open-file");
     electron.ipcRenderer.removeAllListeners("menu:save-file");
     electron.ipcRenderer.removeAllListeners("trigger:print");
-  }
+  },
+  onFileDrop: (callback) => electron.ipcRenderer.on("file:dropped", (_event, filePath) => callback(filePath)),
+  removeFileDropListener: () => electron.ipcRenderer.removeAllListeners("file:dropped"),
+  saveImage: (sourcePath, base64) => electron.ipcRenderer.invoke("image:save", sourcePath, base64),
+  getImageFolder: () => electron.ipcRenderer.invoke("image:getFolder"),
+  setSpellCheck: (enabled) => electron.ipcRenderer.send("spell:set", enabled)
 });

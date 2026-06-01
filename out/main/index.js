@@ -143,8 +143,8 @@ const DEFAULT_EXPORT_CSS = `
 `;
 function createWindow() {
   mainWindow = new electron.BrowserWindow({
-    width: 1400,
-    height: 900,
+    width: 1100,
+    height: 750,
     minWidth: 900,
     minHeight: 600,
     frame: false,
@@ -239,15 +239,16 @@ electron.ipcMain.handle("file:selectFolder", async () => {
   if (result.canceled || result.filePaths.length === 0) return null;
   return result.filePaths[0];
 });
-electron.ipcMain.on("window:minimize", () => mainWindow?.minimize());
-electron.ipcMain.on("window:maximize", () => {
-  if (mainWindow?.isMaximized()) {
-    mainWindow.unmaximize();
+electron.ipcMain.on("window:minimize", (event) => electron.BrowserWindow.fromWebContents(event.sender)?.minimize());
+electron.ipcMain.on("window:maximize", (event) => {
+  const win = electron.BrowserWindow.fromWebContents(event.sender);
+  if (win?.isMaximized()) {
+    win.unmaximize();
   } else {
-    mainWindow?.maximize();
+    win?.maximize();
   }
 });
-electron.ipcMain.on("window:close", () => mainWindow?.close());
+electron.ipcMain.on("window:close", (event) => electron.BrowserWindow.fromWebContents(event.sender)?.close());
 electron.ipcMain.on("window:new", () => createWindow());
 electron.ipcMain.handle("export:html", async (_event, bodyHtml, styles) => {
   if (!mainWindow) return null;

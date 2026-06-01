@@ -9,6 +9,7 @@ import { contextMenuBridge, type MenuAction, type MenuState } from '../editor-pl
 import { useEditorStore } from '../store/editorStore'
 import { toggleMark, setBlockType, wrapIn } from '@milkdown/kit/prose/commands'
 import { wrapInList } from '@milkdown/kit/prose/schema-list'
+import { findParentNodeType } from '@milkdown/kit/prose'
 import { insert } from '@milkdown/kit/utils'
 import { showPrompt } from './PromptDialog'
 
@@ -113,7 +114,7 @@ export default function ContextMenu() {
         if (schema.marks.strong) run(toggleMark(schema.marks.strong))
         break
       case 'italic': {
-        const emMark = schema.marks.em || schema.marks['italic']
+        const emMark = schema.marks.emphasis || schema.marks.em
         if (emMark) run(toggleMark(emMark))
         break
       }
@@ -191,14 +192,26 @@ export default function ContextMenu() {
         break
       }
       case 'taskList': {
-        const taskItemType = schema.nodes.task_list_item || schema.nodes['task_list_item']
-        const bulletListType = schema.nodes.bullet_list || schema.nodes['bullet_list']
-        if (taskItemType && bulletListType) {
-          const taskItem = taskItemType.create({ checked: false })
-          const bulletList = bulletListType.create(null, [taskItem])
-          dispatch(view.state.tr.replaceSelectionWith(bulletList))
-          view.focus()
+        const { list_item, bullet_list, paragraph } = schema
+        if (!list_item || !bullet_list) break
+        const parentListItem = findParentNodeType(editorState.selection.$from, list_item)
+        if (parentListItem) {
+          const pos = parentListItem.pos
+          const node = parentListItem.node
+          const tr = editorState.tr.setNodeMarkup(pos, undefined, {
+            ...node.attrs,
+            checked: node.attrs.checked == null ? true : !node.attrs.checked
+          })
+          dispatch(tr)
+        } else {
+          const content = editorState.selection.empty
+            ? paragraph?.create()
+            : editorState.doc.slice(editorState.selection.from, editorState.selection.to).content
+          const item = list_item.create({ checked: true }, content)
+          const list = bullet_list.create({}, item)
+          dispatch(editorState.tr.replaceRangeWith(editorState.selection.from, editorState.selection.to, list))
         }
+        view.focus()
         break
       }
       default:

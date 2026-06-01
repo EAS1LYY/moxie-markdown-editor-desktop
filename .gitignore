@@ -21628,3 +21628,5 @@
 /dist/builder-effective-config.yaml
 /node_modules/
 /dist/
+/.npm-cache/
+/out/

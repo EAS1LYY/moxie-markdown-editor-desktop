@@ -8,9 +8,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listDir: (path: string) => ipcRenderer.invoke('file:listDir', path),
   selectFolder: () => ipcRenderer.invoke('file:selectFolder'),
   newWindow: () => ipcRenderer.send('window:new'),
-  exportHtml: (bodyHtml: string, styles?: string) => ipcRenderer.invoke('export:html', bodyHtml, styles),
+  exportHtml: (bodyHtml: string, styles?: string) =>
+    ipcRenderer.invoke('export:html', bodyHtml, styles),
   exportImage: () => ipcRenderer.invoke('export:image'),
-  exportWord: (bodyHtml: string, styles?: string) => ipcRenderer.invoke('export:word', bodyHtml, styles),
+  exportWord: (bodyHtml: string, styles?: string) =>
+    ipcRenderer.invoke('export:word', bodyHtml, styles),
   exportPdf: () => ipcRenderer.invoke('export:pdf'),
 
   minimizeWindow: () => ipcRenderer.send('window:minimize'),
@@ -27,5 +29,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.removeAllListeners('menu:open-file')
     ipcRenderer.removeAllListeners('menu:save-file')
     ipcRenderer.removeAllListeners('trigger:print')
-  }
+  },
+
+  onFileDrop: (callback: (filePath: string) => void) =>
+    ipcRenderer.on('file:dropped', (_event, filePath: string) => callback(filePath)),
+  removeFileDropListener: () =>
+    ipcRenderer.removeAllListeners('file:dropped'),
+
+  saveImage: (sourcePath: string, base64: string) =>
+    ipcRenderer.invoke('image:save', sourcePath, base64),
+  getImageFolder: () => ipcRenderer.invoke('image:getFolder'),
+
+  setSpellCheck: (enabled: boolean) =>
+    ipcRenderer.send('spell:set', enabled),
 })
