@@ -1803,7 +1803,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown-code-block .cm-editor .cm-content {
   font-family: inherit !important;
   padding: 0 !important;
-  caret-color: currentColor;
+  caret-color: #24292f;
 }
 .milkdown-code-block .cm-editor .cm-gutters {
   display: none !important;
@@ -1973,4 +1973,25 @@ blockquote.ProseMirror-selectednode {
 /* Prevent prosemirror.css user-select from breaking table handle drag */
 .milkdown .milkdown-table-block .handle[draggable] {
   user-select: none !important;
+}
+/* Ensure visible cursor in all themes */
+.milkdown .ProseMirror {
+  caret-color: #24292f;
+}
+:root[data-theme="dark"] .milkdown .ProseMirror,
+:root[data-theme="nord"] .milkdown .ProseMirror {
+  caret-color: #ffffff;
+}
+/* Code block cursor visible in dark themes */
+:root[data-theme="dark"] .milkdown-code-block .cm-editor .cm-content,
+:root[data-theme="nord"] .milkdown-code-block .cm-editor .cm-content {
+  caret-color: #ffffff !important;
+}
+/* Fix CM6 cursor layer color */
+.milkdown-code-block .cm-editor .cm-cursor {
+  border-left-color: #24292f !important;
+}
+:root[data-theme="dark"] .milkdown-code-block .cm-editor .cm-cursor,
+:root[data-theme="nord"] .milkdown-code-block .cm-editor .cm-cursor {
+  border-left-color: #ffffff !important;
 }
