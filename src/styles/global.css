@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -19,11 +19,22 @@
   overflow: hidden !important;
 }
 
+/* Math in edit mode — source visible with highlight */
+.math-editing {
+  background: rgba(255, 235, 59, 0.15);
+  border-radius: 3px;
+  padding: 0 2px;
+  outline: 1px dashed var(--color-muted, #888);
+}
+.math-editing::before { content: "LaTeX: "; font-size: 0.7em; color: var(--color-muted); }
+
 /* Inline KaTeX widget */
 .math-katex-inline { 
   display: inline; 
   vertical-align: middle; 
+  cursor: pointer;
 }
+.math-katex-inline:hover { opacity: 0.85; }
 .math-katex-inline .katex { font-size: 1.1em; color: inherit; }
 
 /* Display KaTeX widget — block-level div, renders with displayMode:true */
@@ -34,47 +45,14 @@
   margin: 0.8em 0;
   padding: 0.3em 0;
   overflow-x: auto;
+  cursor: pointer;
 }
+.math-katex-display:hover { opacity: 0.85; }
 .math-katex-display .katex { font-size: 1.2em; color: inherit; }
 
 /* Mermaid: hide the source code block */
-.mermaid-source { 
-  display: block !important;
-  border: 0 !important; padding: 0 !important; margin: 0 !important;
-  height: 0 !important; overflow: hidden !important; opacity: 0 !important;
-}
 
 /* Mermaid rendered widget — full-width block */
-.mermaid-render-widget {
-  display: block !important;
-  width: 100% !important;
-  clear: both !important;
-  padding: 1.2em 1em;
-  margin: 0.6em 0 0.8em 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: var(--bg-card, #fafafa);
-  border-radius: 6px;
-  border: 1px solid var(--border-color, #e0e0e0);
-  box-sizing: border-box;
-}
-.mermaid-render-widget svg { 
-  display: block; 
-  max-width: 100%; 
-  height: auto; 
-  margin: 0 auto; 
-}
-.mermaid-placeholder { 
-  padding: 20px; text-align: center; color: var(--color-muted); font-size: 13px; 
-}
-.mermaid-placeholder.mermaid-error { color: #e74c3c; }/* ==========================================
-   2. Global Reset
-   ========================================== */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
 
 body {
   background-color: var(--bg-body);
@@ -713,12 +691,12 @@ body {
   scroll-padding-top: 60px;
   display: flex;
   flex-direction: column;
-  position: relative;
   height: 100%;
 }
 
 .editor-wrapper .milkdown {
-  padding: 40px 80px 120px 60px;
+  position: relative;
+  padding: 0;
   max-width: 850px;
   width: 100%;
   margin: 0 auto;
@@ -1154,42 +1132,10 @@ blockquote.ProseMirror-selectednode {
   margin: 2em 0;
 }
 
-/* Table Toolbar */
-.table-toolbar {
-  position: absolute;
-  z-index: 30;
-  display: flex;
-  gap: 2px;
-  background: var(--bg-window);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 2px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-}
 
-.table-toolbar button {
-  width: 28px;
-  height: 24px;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  border-radius: 3px;
-  color: var(--color-text);
-  cursor: pointer;
-}
 
-.table-toolbar button:hover {
-  background: var(--bg-hover);
-}
 
-.table-tb-sep {
-  width: 1px;
-  background: var(--border-color);
-  margin: 2px 2px;
-}
+/* Table */
 
 /* Table */
 .milkdown table {
@@ -1403,67 +1349,8 @@ blockquote.ProseMirror-selectednode {
   color: var(--color-text);
 }
 
-/* ==========================================
-   16. Code Block Language Indicator
-   ========================================== */
-.code-lang-indicator {
-  position: absolute;
-  font-size: 11px;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--color-muted);
-  background: var(--bg-window);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 2px 8px;
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  z-index: 15;
-  transition: background 0.15s;
-}
 
-.code-lang-indicator:hover {
-  background: var(--bg-hover);
-  color: var(--color-text);
-}
-
-.code-lang-menu {
-  position: absolute;
-  background: var(--bg-window);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-  min-width: 130px;
-  max-height: 280px;
-  overflow-y: auto;
-  z-index: 30;
-  padding: 2px;
-}
-
-.code-lang-menu-item {
-  display: block;
-  width: 100%;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--color-text);
-  background: transparent;
-  border: none;
-  border-radius: 3px;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.1s;
-}
-
-.code-lang-menu-item:hover {
-  background: var(--bg-hover);
-}
-
-.code-lang-menu-item.active {
-  background: var(--bg-active);
-  font-weight: 500;
-}
-
+/* =
 /* =========================================
    Search Panel
    ========================================= */
@@ -1726,11 +1613,22 @@ blockquote.ProseMirror-selectednode {
   overflow: hidden !important;
 }
 
+/* Math in edit mode — source visible with highlight */
+.math-editing {
+  background: rgba(255, 235, 59, 0.15);
+  border-radius: 3px;
+  padding: 0 2px;
+  outline: 1px dashed var(--color-muted, #888);
+}
+.math-editing::before { content: "LaTeX: "; font-size: 0.7em; color: var(--color-muted); }
+
 /* Inline KaTeX widget */
 .math-katex-inline { 
   display: inline; 
   vertical-align: middle; 
+  cursor: pointer;
 }
+.math-katex-inline:hover { opacity: 0.85; }
 .math-katex-inline .katex { font-size: 1.1em; color: inherit; }
 
 /* Display math: hide the source paragraph */
@@ -1753,29 +1651,326 @@ blockquote.ProseMirror-selectednode {
 .math-katex-display .katex { font-size: 1.2em; color: inherit; }
 
 /* Mermaid: hide the source code block */
-.mermaid-source { 
-  border: 0 !important; padding: 0 !important; margin: 0 !important;
-  height: 0 !important; overflow: hidden !important; opacity: 0 !important;
-}
 
 /* Mermaid rendered widget */
-.mermaid-render-widget {
-  clear: both;
+/* === Milkdown codeBlockComponent — override to match old pre/code look === */
+
+/* Container — same as old pre */
+.milkdown-code-block {
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 1em 0;
+  font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 2;
+  color: #24292f;
+  position: relative;
+  overflow: visible;
+}
+
+/* Tools: show language button, hide extras */
+/* Tools: language button at bottom-right */
+.milkdown-code-block .tools { display: none; }
+.milkdown-code-block:hover .tools,
+.milkdown-code-block:focus-within .tools {
+  position: absolute !important;
+  bottom: 4px;
+  right: 4px;
+  display: flex !important;
+  justify-content: flex-end;
+  z-index: 15;
+}
+
+.milkdown-code-block.selected .tools {
+  position: absolute !important;
+  bottom: 4px;
+  right: 4px;
+  display: flex !important;
+  justify-content: flex-end;
+  z-index: 15;
+}
+.milkdown-code-block:hover .tools-button-group,
+.milkdown-code-block:focus-within .tools-button-group,
+.milkdown-code-block.selected .tools-button-group {
+  display: none !important;
+}
+/* Language button - style like old code-lang-indicator */
+.milkdown-code-block .language-button {
+  display: inline-flex !important;
+  align-items: center;
+  font-size: 11px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--color-muted);
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.milkdown-code-block .language-button:hover {
+  background: var(--bg-hover);
+  color: var(--color-text);
+}
+/* Language picker */
+.milkdown-code-block .language-picker {
+  position: fixed !important;
+  z-index: 9999 !important;
   display: block !important;
-  padding: 1.2em 1em;
-  margin: 0.6em 0 0.8em 0;
-  overflow-x: auto;
-  background: var(--bg-card, #fafafa);
+}
+.milkdown-code-block .language-picker .list-wrapper {
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  border: 1px solid var(--border-color, #e0e0e0);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  max-height: 280px;
+  overflow-y: auto;
 }
-.mermaid-render-widget svg { 
-  display: block; 
-  max-width: 100%; 
-  height: auto; 
-  margin: 0 auto; 
+.milkdown-code-block .language-picker .language-list-item {
+  display: block;
+  width: 100%;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: left;
 }
-.mermaid-placeholder { 
-  padding: 20px; text-align: center; color: var(--color-muted); font-size: 13px; 
+.milkdown-code-block .language-picker .language-list-item:hover {
+  background: var(--bg-hover);
 }
-.mermaid-placeholder.mermaid-error { color: #e74c3c; }
+/* Still hide copy, preview-toggle, expand */
+
+/* Picker internals */
+.milkdown-code-block .language-picker .search-box {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+.milkdown-code-block .language-picker .search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  padding: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.milkdown-code-block .language-picker .search-icon,
+.milkdown-code-block .language-picker .clear-icon {
+  flex-shrink: 0;
+  padding: 2px 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.milkdown-code-block .language-picker .clear-icon.hidden {
+  display: none;
+}
+.milkdown-code-block .language-picker .language-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+}
+.milkdown-code-block .preview-toggle-button,
+.milkdown-code-block .copy-button,
+.milkdown-code-block .expand-icon {
+  display: none !important;
+}
+/* CodeMirror — transparent, inherit */
+.milkdown-code-block .cm-editor {
+  background: transparent !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  outline: none !important;
+}
+.milkdown-code-block .cm-editor .cm-scroller {
+  font-family: inherit !important;
+  line-height: inherit !important;
+}
+.milkdown-code-block .cm-editor .cm-content {
+  font-family: inherit !important;
+  padding: 0 !important;
+  caret-color: currentColor;
+}
+.milkdown-code-block .cm-editor .cm-gutters {
+  display: none !important;
+}
+.milkdown-code-block .cm-editor .cm-activeLine,
+.milkdown-code-block .cm-editor .cm-activeLineGutter {
+  background: transparent !important;
+}
+.milkdown-code-block .cm-editor .cm-selectionBackground,
+.milkdown-code-block .cm-editor.cm-focused .cm-selectionBackground {
+  background: rgba(0,122,204,0.2) !important;
+}
+
+/* Placeholder — match old pre/code */
+/* CM6 syntax highlighting token colors */
+.milkdown-code-block .cm-editor .tok-comment { color: #6a737d; font-style: italic; }
+.milkdown-code-block .cm-editor .tok-keyword { color: #d73a49; }
+.milkdown-code-block .cm-editor .tok-string { color: #032f62; }
+.milkdown-code-block .cm-editor .tok-number { color: #005cc5; }
+.milkdown-code-block .cm-editor .tok-function { color: #6f42c1; }
+.milkdown-code-block .cm-editor .tok-typeName { color: #6f42c1; }
+.milkdown-code-block .cm-editor .tok-variableName { color: #e36209; }
+.milkdown-code-block .cm-editor .tok-propertyName { color: #005cc5; }
+.milkdown-code-block .cm-editor .tok-operator { color: #d73a49; }
+.milkdown-code-block .cm-editor .tok-punctuation { color: #24292e; }
+.milkdown-code-block .cm-editor .tok-regex { color: #032f62; }
+
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-comment { color: #6a9955; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-keyword { color: #ff7b72; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-string { color: #a5d6ff; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-number { color: #79c0ff; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-function { color: #d2a8ff; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-typeName { color: #d2a8ff; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-variableName { color: #ffa657; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-propertyName { color: #79c0ff; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-operator { color: #ff7b72; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-punctuation { color: #d4d4d4; }
+:root[data-theme=dark] .milkdown-code-block .cm-editor .tok-regex { color: #a5d6ff; }
+
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-comment { color: #8b7355; font-style: italic; }
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-keyword { color: #a04b2a; }
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-string { color: #1c6b3b; }
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-number { color: #1a5fb4; }
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-function { color: #7a3e9d; }
+:root[data-theme=sepia] .milkdown-code-block .cm-editor .tok-punctuation { color: #5c4a2e; }
+
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-comment { color: #616e88; font-style: italic; }
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-keyword { color: #bf616a; }
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-string { color: #a3be8c; }
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-number { color: #81a1c1; }
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-function { color: #b48ead; }
+:root[data-theme=nord] .milkdown-code-block .cm-editor .tok-punctuation { color: #d8dee9; }
+.milkdown-code-block .milkdown-code-block-placeholder {
+  margin: 0; padding: 0; background: transparent; border: none;
+}
+.milkdown-code-block .milkdown-code-block-placeholder pre {
+  margin: 0; padding: 0; background: transparent; border: none;
+  white-space: pre-wrap; word-break: normal; overflow-wrap: normal;
+}
+.milkdown-code-block .milkdown-code-block-placeholder code {
+  background: none; padding: 0; font-size: inherit; font-family: inherit; color: inherit;
+}
+
+/* Preview panel (mermaid) */
+.milkdown-code-block .preview-panel {
+  margin-top: 12px;
+  border-top: 1px dashed var(--border-color, #d0d7de);
+  padding-top: 12px;
+}
+.milkdown-code-block .preview-panel .preview-divider,
+.milkdown-code-block .preview-panel .preview-label {
+  display: none;
+}
+.milkdown-code-block .preview-panel .preview {
+  display: flex; justify-content: center; align-items: center;
+  padding: 8px; min-height: 40px;
+}
+.milkdown-code-block .preview-panel .preview svg {
+  max-width: 100%; height: auto;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] .milkdown-code-block {
+  background: #1e1e1e; border-color: #3a3a3a; color: #d4d4d4;
+}
+:root[data-theme="dark"] .milkdown-code-block .cm-editor {
+  color: #d4d4d4 !important;
+}
+:root[data-theme="dark"] .milkdown-code-block .cm-editor .cm-selectionBackground {
+  background: rgba(38,79,120,0.4) !important;
+}
+
+/* Sepia theme */
+:root[data-theme="sepia"] .milkdown-code-block {
+  background: #f3ead8; border-color: #d4c4a0; color: #43341b;
+}
+:root[data-theme="sepia"] .milkdown-code-block .cm-editor {
+  color: #43341b !important;
+}
+
+/* Nord theme */
+:root[data-theme="nord"] .milkdown-code-block {
+  background: #2e3440; border-color: #4c566a; color: #d8dee9;
+}
+:root[data-theme="nord"] .milkdown-code-block .cm-editor {
+  color: #d8dee9 !important;
+}
+/* Mermaid rendered widget */
+
+/* =========================================
+   Crepe table-block CSS variables
+   ========================================= */
+.milkdown {
+  --crepe-color-primary: #4a9eff;
+  --crepe-color-surface: var(--bg-sidebar);
+  --crepe-color-on-background: var(--color-text);
+  --crepe-color-outline: var(--color-muted);
+  --crepe-color-hover: var(--bg-hover);
+  --crepe-color-selected: var(--bg-active);
+  --crepe-color-inline-area: var(--bg-body);
+  --crepe-color-inline-code: #d73a49;
+  --crepe-font-default: system-ui, -apple-system, sans-serif;
+  --crepe-font-code: "Cascadia Code", Consolas, monospace;
+  --crepe-font-title: Georgia, Cambria, serif;
+  --crepe-shadow-1: 0 1px 3px 1px rgba(0,0,0,0.15);
+  --crepe-shadow-2: 0 2px 6px 2px rgba(0,0,0,0.15);
+}
+/* =========================================
+   Milkdown table-block button/icon resets
+   ========================================= */
+.milkdown .milkdown-table-block button {
+  border: none;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+}
+.milkdown .milkdown-table-block .milkdown-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.milkdown .milkdown-table-block .milkdown-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.milkdown .milkdown-table-block .handle {
+  border: none !important;
+}
+/* Move editor padding from .milkdown to .ProseMirror for correct offsetTop */
+.milkdown .ProseMirror {
+  padding-top: 40px;
+  padding-bottom: 120px;
+  padding-left: 60px;
+  padding-right: 80px;
+}
+/* Editor padding on ProseMirror (not .milkdown) for correct offsetTop */
+.milkdown .ProseMirror {
+  padding: 40px 80px 120px 60px;
+}
+/* Table drag: make .milkdown-table-block the offsetParent and containing block */
+.milkdown .milkdown-table-block {
+  position: relative;
+}
+/* Prevent prosemirror.css user-select from breaking table handle drag */
+.milkdown .milkdown-table-block .handle[draggable] {
+  user-select: none !important;
+}

@@ -19,12 +19,15 @@ import { shortcutKeymapPlugin } from '../editor-plugins/shortcutKeymap'
 import { codeHighlightPlugin } from '../editor-plugins/codeHighlightPlugin'
 import { emojiAutocompletePlugin } from './emojiAutocomplete'
 import { mathRenderPlugin } from './mathRenderPlugin'
-import { mermaidPlugin } from './mermaidPlugin'
+import { codeBlockComponent, codeBlockConfig } from '@milkdown/kit/component/code-block'
+import { tableBlock } from '@milkdown/kit/component/table-block'
+import { languages as cmLanguages } from '@codemirror/language-data'
+import { syntaxHighlighting, HighlightStyle } from '@codemirror/language'
+import { tags } from '@lezer/highlight'
+import { mermaidPlugin, mermaidConfig, mergeMermaidConfig } from './mermaidPlugin'
 import Breadcrumb from './Breadcrumb'
 import MiniMap from './MiniMap'
 import WordCount from './WordCount'
-import TableToolbar from './TableToolbar'
-import CodeBlockLanguage from './CodeBlockLanguage'
 import FloatingToolbar from './FloatingToolbar'
 import SearchPanel from './SearchPanel'
 
@@ -51,7 +54,7 @@ function MilkdownEditorInner() {
       const plugins: any[] = [
         commonmark, gfm, history, listener, placeholderPlugin,
         tripleEnterExitCodePlugin, upload, contextMenuPlugin,
-        shortcutKeymapPlugin, codeHighlightPlugin,
+        shortcutKeymapPlugin, codeHighlightPlugin, ...codeBlockComponent, ...tableBlock,
         emojiAutocompletePlugin, mathRenderPlugin, mermaidPlugin
       ]
 
@@ -71,6 +74,36 @@ function MilkdownEditorInner() {
           ctx.update(uploadConfig.key, (prev) => ({
             ...prev,
             enableHtmlFileUploader: true
+          }))
+          ctx.update(codeBlockConfig.key, (prev) => ({
+            ...prev,
+            languages: cmLanguages,
+            extensions: [
+              syntaxHighlighting(HighlightStyle.define([
+                { tag: tags.comment, class: 'tok-comment' },
+                { tag: tags.keyword, class: 'tok-keyword' },
+                { tag: tags.string, class: 'tok-string' },
+                { tag: tags.number, class: 'tok-number' },
+                { tag: tags.function(tags.variableName), class: 'tok-function' },
+                { tag: tags.typeName, class: 'tok-typeName' },
+                { tag: tags.variableName, class: 'tok-variableName' },
+                { tag: tags.propertyName, class: 'tok-propertyName' },
+                { tag: tags.operator, class: 'tok-operator' },
+                { tag: tags.punctuation, class: 'tok-punctuation' },
+                { tag: tags.regexp, class: 'tok-regex' },
+              ])),
+            ],
+          }))
+          ctx.update(mermaidConfig.key, mergeMermaidConfig({
+            mermaidOptions: {
+              startOnLoad: false,
+              theme: 'default',
+              securityLevel: 'loose',
+              maxTextSize: 50000,
+              maxEdges: 500,
+            },
+            placeholder: '渲染中...',
+            errorPrefix: 'Mermaid Error: '
           }))
         })
       plugins.forEach(p => {
@@ -243,8 +276,6 @@ function MilkdownEditorInner() {
         <Milkdown />
       </div>
       <WordCount />
-      <TableToolbar />
-      <CodeBlockLanguage />
       <MiniMap />
     </div>
   )
