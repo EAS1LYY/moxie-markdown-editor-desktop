@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react'
+﻿import { useEffect, useCallback } from 'react'
 import TitleBar from './components/TitleBar'
 import Sidebar from './components/Sidebar'
 import MarkdownEditor from './components/MarkdownEditor'
@@ -47,13 +47,11 @@ export default function App() {
   // Drag and drop file open
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
-    e.stopPropagation()
-    if (e.dataTransfer) { e.dataTransfer.dropEffect = "copy" }
+    if (e.dataTransfer?.types?.includes('Files')) { e.dataTransfer.dropEffect = "copy" }
   }, [])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
-    e.stopPropagation()
     const file = e.dataTransfer?.files?.[0]
     if (!file) return
     const filePath = (file as any).path

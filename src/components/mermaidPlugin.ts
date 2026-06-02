@@ -30,6 +30,7 @@ function sanitizeSvg(svg: string): string {
 // ============================================
 // MutationObserver to sanitize SVGs after render
 // ============================================
+
 function setupMermaidObserver(editorDom: HTMLElement) {
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
@@ -40,6 +41,7 @@ function setupMermaidObserver(editorDom: HTMLElement) {
           const el = preview as HTMLElement
           const svgs = el.querySelectorAll("svg")
           svgs.forEach((svg) => {
+
             const raw = svg.outerHTML
             const clean = sanitizeSvg(raw)
             if (clean !== raw) {

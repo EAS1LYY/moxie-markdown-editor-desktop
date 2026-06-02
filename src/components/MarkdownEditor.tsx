@@ -20,7 +20,7 @@ import { codeHighlightPlugin } from '../editor-plugins/codeHighlightPlugin'
 import { emojiAutocompletePlugin } from './emojiAutocomplete'
 import { mathRenderPlugin } from './mathRenderPlugin'
 import { codeBlockComponent, codeBlockConfig } from '@milkdown/kit/component/code-block'
-import { tableBlock } from '@milkdown/kit/component/table-block'
+import { tableBlock, tableBlockConfig } from '@milkdown/kit/component/table-block'
 import { languages as cmLanguages } from '@codemirror/language-data'
 import { syntaxHighlighting, HighlightStyle } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
@@ -30,6 +30,18 @@ import MiniMap from './MiniMap'
 import WordCount from './WordCount'
 import FloatingToolbar from './FloatingToolbar'
 import SearchPanel from './SearchPanel'
+
+
+const T = {
+  addRow: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/><rect x="7" y="2" width="2" height="12" rx="1" fill="currentColor"/></svg>`,
+  addCol: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/><rect x="7" y="2" width="2" height="12" rx="1" fill="currentColor"/></svg>`,
+  deleteRow: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/></svg>`,
+  deleteCol: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/></svg>`,
+  alignLeft: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="8" height="2" rx="1" fill="currentColor"/><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/><rect x="2" y="11" width="6" height="2" rx="1" fill="currentColor"/></svg>`,
+  alignCenter: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3" width="8" height="2" rx="1" fill="currentColor"/><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/><rect x="5" y="11" width="6" height="2" rx="1" fill="currentColor"/></svg>`,
+  alignRight: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="6" y="3" width="8" height="2" rx="1" fill="currentColor"/><rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/><rect x="8" y="11" width="6" height="2" rx="1" fill="currentColor"/></svg>`,
+  dragHandle: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="2" rx="1" fill="currentColor"/><rect x="2" y="9" width="12" height="2" rx="1" fill="currentColor"/></svg>`,
+}
 
 export default function MarkdownEditor() {
   return (
@@ -93,6 +105,24 @@ function MilkdownEditorInner() {
                 { tag: tags.regexp, class: 'tok-regex' },
               ])),
             ],
+          }))
+
+          ctx.update(tableBlockConfig.key, (prev: any) => ({
+            ...prev,
+            renderButton: (type: string) => {
+              switch (type) {
+                case "add_row": return T.addRow
+                case "add_col": return T.addCol
+                case "delete_row": return T.deleteRow
+                case "delete_col": return T.deleteCol
+                case "align_col_left": return T.alignLeft
+                case "align_col_center": return T.alignCenter
+                case "align_col_right": return T.alignRight
+                case "col_drag_handle": return T.dragHandle
+                case "row_drag_handle": return T.dragHandle
+                default: return ""
+              }
+            },
           }))
           ctx.update(mermaidConfig.key, mergeMermaidConfig({
             mermaidOptions: {

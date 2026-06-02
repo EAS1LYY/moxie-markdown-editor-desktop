@@ -40,6 +40,9 @@
 /* Display KaTeX widget — block-level div, renders with displayMode:true */
 .math-katex-display {
   display: block !important;
+  left: auto !important;
+  right: 0 !important;
+  top: 100% !important;
   width: 100% !important;
   text-align: center;
   margin: 0.8em 0;
@@ -694,7 +697,8 @@ body {
   height: 100%;
 }
 
-.editor-wrapper .milkdown {
+.editor-wrapper 
+.milkdown {
   position: relative;
   padding: 0;
   max-width: 850px;
@@ -1115,7 +1119,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown li[data-checked="true"][data-type="taskItem"]::before {
   background: #4a9eff;
   border-color: #4a9eff;
-  content: '✓';
+  content: '?';
   color: white;
   display: flex;
   align-items: center;
@@ -1193,7 +1197,8 @@ blockquote.ProseMirror-selectednode {
   --tree-font-size: 13px;
 }
 
-.editor-wrapper .milkdown {
+.editor-wrapper 
+.milkdown {
   font-size: var(--editor-font-size);
   line-height: var(--editor-line-height);
   max-width: var(--editor-max-width);
@@ -1408,7 +1413,8 @@ blockquote.ProseMirror-selectednode {
 /* =========================================
    Focus Mode
    ========================================= */
-.editor-wrapper.focus-mode .milkdown { max-width: 700px; }
+.editor-wrapper.focus-mode 
+.milkdown { max-width: 700px; }
 .focus-layout .sidebar { display: none; }
 
 /* =========================================
@@ -1719,9 +1725,12 @@ blockquote.ProseMirror-selectednode {
 }
 /* Language picker */
 .milkdown-code-block .language-picker {
-  position: fixed !important;
+  position: absolute !important;
   z-index: 9999 !important;
   display: block !important;
+  left: auto !important;
+  right: 0 !important;
+  top: 100% !important;
 }
 .milkdown-code-block .language-picker .list-wrapper {
   background: var(--bg-window);
@@ -1916,6 +1925,7 @@ blockquote.ProseMirror-selectednode {
 /* =========================================
    Crepe table-block CSS variables
    ========================================= */
+
 .milkdown {
   --crepe-color-primary: #4a9eff;
   --crepe-color-surface: var(--bg-sidebar);
@@ -1955,24 +1965,19 @@ blockquote.ProseMirror-selectednode {
 .milkdown .milkdown-table-block .handle {
   border: none !important;
 }
-/* Move editor padding from .milkdown to .ProseMirror for correct offsetTop */
-.milkdown .ProseMirror {
-  padding-top: 40px;
-  padding-bottom: 120px;
-  padding-left: 60px;
-  padding-right: 80px;
-}
-/* Editor padding on ProseMirror (not .milkdown) for correct offsetTop */
+/* Editor padding on ProseMirror */
 .milkdown .ProseMirror {
   padding: 40px 80px 120px 60px;
-}
-/* Table drag: make .milkdown-table-block the offsetParent and containing block */
-.milkdown .milkdown-table-block {
-  position: relative;
 }
 /* Prevent prosemirror.css user-select from breaking table handle drag */
 .milkdown .milkdown-table-block .handle[draggable] {
   user-select: none !important;
+}
+/* Override crepe display:none on drag-preview — keep in layout for drag positioning */
+.milkdown .milkdown-table-block .drag-preview[data-show='false'] {
+  display: flex !important;
+  visibility: hidden;
+  opacity: 0;
 }
 /* Ensure visible cursor in all themes */
 .milkdown .ProseMirror {
@@ -1994,4 +1999,37 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="dark"] .milkdown-code-block .cm-editor .cm-cursor,
 :root[data-theme="nord"] .milkdown-code-block .cm-editor .cm-cursor {
   border-left-color: #ffffff !important;
+}
+
+
+
+/* Mermaid: aggressive containment to prevent layout shift */
+.mermaid-preview {
+  contain: layout style paint !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.mermaid-preview svg {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+.mermaid-error {
+  contain: layout style !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  word-break: break-all !important;
+  box-sizing: border-box !important;
+}
+
+/* Hide mermaid temp render containers injected into document.body */
+body > [id^="dmermaid-"] {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }
