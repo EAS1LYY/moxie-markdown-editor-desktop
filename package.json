@@ -1,7 +1,7 @@
 {
     "name":  "markdown-editor",
     "version":  "1.0.0",
-    "description":  "Typora-style WYSIWYG Markdown Editor built with Electron, React, and Milkdown",
+    "description":  "墨写 - 所见即所得 Markdown 编辑器",
     "main":  "./out/main/index.js",
     "scripts":  {
                     "dev":  "electron-vite dev",

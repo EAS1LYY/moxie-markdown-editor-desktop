@@ -1,4 +1,4 @@
-import { Menu, BrowserWindow, MenuItemConstructorOptions, dialog } from 'electron'
+﻿import { Menu, BrowserWindow, MenuItemConstructorOptions, dialog } from 'electron'
 
 export function createMenu(mainWindow: BrowserWindow): Menu {
   const isMac = process.platform === 'darwin'
@@ -7,7 +7,7 @@ export function createMenu(mainWindow: BrowserWindow): Menu {
     ...(isMac
       ? [
           {
-            label: 'Markdown Editor',
+            label: '墨写',
             submenu: [
               { role: 'about' as const },
               { type: 'separator' as const },
@@ -67,8 +67,8 @@ export function createMenu(mainWindow: BrowserWindow): Menu {
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '关于 Markdown Editor',
-              message: 'Typora 风格 Markdown 编辑器',
+              title: '关于 墨写',
+              message: '所见即所得 Markdown 编辑器',
               detail: '基于 Electron + React + Milkdown 构建'
             })
           }

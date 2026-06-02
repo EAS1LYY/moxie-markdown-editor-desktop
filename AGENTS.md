@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
@@ -15,7 +15,7 @@ There is no test suite or linter configured yet.
 
 ## Architecture
 
-Typora-style WYSIWYG Markdown editor built on **Electron + React + Milkdown + Zustand + Tailwind CSS**.
+WYSIWYG WYSIWYG Markdown editor built on **Electron + React + Milkdown + Zustand + Tailwind CSS**.
 
 ### Three-layer Electron architecture
 
@@ -70,4 +70,4 @@ Set up in `MarkdownEditor.tsx`:
 
 - The app theme is driven entirely by CSS custom properties (e.g., `--bg-window`, `--color-text`, `--border-color`). The `:root` selector sets light defaults; `:root.dark` overrides for dark themes.
 - Tailwind CSS is installed and configured but components primarily use vanilla CSS classes from `global.css`. The theme system does not go through Tailwind's `dark:` variant — it uses CSS variables instead.
-- The editor area has a fixed max-width (850px) centered within a scrollable wrapper, mimicking Typora's writing-focused layout.
+- The editor area has a fixed max-width (850px) centered within a scrollable wrapper, mimicking 墨写's writing-focused layout.

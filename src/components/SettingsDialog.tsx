@@ -22,7 +22,7 @@ export default function SettingsDialog() {
   const fileSort = useEditorStore((s) => s.fileSort)
   const setFileSort = useEditorStore((s) => s.setFileSort)
 
-  const [activeTab, setActiveTab] = useState<'theme' | 'appearance' | 'shortcuts' | 'features'>('theme')
+  const [activeTab, setActiveTab] = useState<'theme' | 'appearance' | 'shortcuts' | 'features' | 'about'>('theme')
   const [activeName, setActiveName] = useState(() => getActiveTheme())
   const [localThemeMode, setLocalThemeMode] = useState(() => getThemeMode())
   const [recordingId, setRecordingId] = useState<string | null>(null)
@@ -73,8 +73,8 @@ export default function SettingsDialog() {
     { id: 'appearance' as const, label: '外观' },
     { id: 'shortcuts' as const, label: '快捷键' },
     { id: 'features' as const, label: '功能' },
+    { id: 'about' as const, label: '关于' },
   ]
-
   const tabBarStyle: React.CSSProperties = {
     display: 'flex', gap: 4, marginBottom: 16,
     borderBottom: '1px solid var(--border-color)', paddingBottom: 8,
@@ -251,6 +251,29 @@ export default function SettingsDialog() {
                 请按下新的快捷键组合（如 Ctrl+B），按 Esc 取消
               </div>
             )}
+          </div>
+        )}
+        {activeTab === 'about' && (
+          <div className='settings-section'>
+            <div className='settings-section-title'>关于本软件</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, color: 'var(--color-text)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                <div style={{ width: 64, height: 64, borderRadius: 14, background: '#4a9eff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, color: '#fff', fontWeight: 700 }}>M</div>
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 700 }}>墨写</div>
+                  <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>版本 1.0.0</div>
+                </div>
+              </div>
+              <div style={{ lineHeight: 1.8 }}>
+                <p style={{ margin: '0 0 8px' }}>一款 一款优雅的所见即所得 Markdown 编辑器。</p>
+                <p style={{ margin: '0 0 8px', color: 'var(--color-muted)', fontSize: 13 }}>支持 Markdown 实时预览、数学公式、Mermaid 图表、代码高亮、多标签页、文件树浏览等功能。</p>
+              </div>
+              <div className='context-menu-separator' />
+              <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>
+                <div>支持 Windows 10 64 位及以上系统</div>
+                <div style={{ marginTop: 4 }}>许可证：MIT</div>
+              </div>
+            </div>
           </div>
         )}
         </div>

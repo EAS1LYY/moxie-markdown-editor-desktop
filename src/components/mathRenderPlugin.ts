@@ -1,7 +1,8 @@
-import { Plugin, PluginKey, TextSelection } from "@milkdown/kit/prose/state"
+﻿import { Plugin, PluginKey, TextSelection } from "@milkdown/kit/prose/state"
 import { Decoration, DecorationSet } from "@milkdown/kit/prose/view"
 import { $prose } from "@milkdown/kit/utils"
-import katex from "katex"
+let _katex: any = null
+const _katexReady = import("katex").then(m => { _katex = m.default })
 
 const mathKey = new PluginKey("MATH_RENDER")
 
@@ -66,7 +67,7 @@ function buildDecorations(doc: any): DecorationSet {
               el.setAttribute("data-math-from", String(from))
               el.setAttribute("data-math-to", String(to))
               try {
-                katex.render(expr.content, el, { displayMode: expr.display, throwOnError: false })
+                if (_katex) { _katex.render(expr.content, el, { displayMode: expr.display, throwOnError: false }) } else { el.textContent = expr.content; _katexReady.then(() => {}) }
               } catch { el.textContent = expr.content }
               return el
             })

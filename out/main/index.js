@@ -7,7 +7,7 @@ function createMenu(mainWindow2) {
   const template = [
     ...isMac ? [
       {
-        label: "Markdown Editor",
+        label: "墨写",
         submenu: [
           { role: "about" },
           { type: "separator" },
@@ -66,8 +66,8 @@ function createMenu(mainWindow2) {
           click: () => {
             electron.dialog.showMessageBox(mainWindow2, {
               type: "info",
-              title: "关于 Markdown Editor",
-              message: "Typora 风格 Markdown 编辑器",
+              title: "关于 墨写",
+              message: "所见即所得 Markdown 编辑器",
               detail: "基于 Electron + React + Milkdown 构建"
             });
           }

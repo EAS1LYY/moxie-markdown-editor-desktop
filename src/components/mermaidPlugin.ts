@@ -1,9 +1,19 @@
 ﻿import { Plugin, PluginKey } from "@milkdown/kit/prose/state"
 import { $prose } from "@milkdown/kit/utils"
 
-// Re-export the official plugin
-export { mermaidPlugin as mermaidOfficialPlugin, mermaidConfig, mergeMermaidConfig, insertMermaidCommand, mermaidSlashMenuItem } from "@xz-summer/milkdown-mermaid"
-import { mermaidPlugin as officialPlugin } from "@xz-summer/milkdown-mermaid"
+let _mermaidMod: any = null
+let _mermaidCssInjected = false
+async function loadMermaid() {
+  if (!_mermaidMod) {
+    _mermaidMod = await import("@xz-summer/milkdown-mermaid")
+    if (!_mermaidCssInjected) {
+      _mermaidCssInjected = true
+      await import("@xz-summer/milkdown-mermaid/style.css")
+    }
+  }
+  return _mermaidMod
+}
+
 
 // ============================================
 // SVG sanitization: fix negative width/height
@@ -79,9 +89,22 @@ const mermaidSanitizePlugin = $prose(() => {
 })
 
 // ============================================
-// Combined plugin export
+// Lazy mermaid plugin wrapper
 // ============================================
+const mermaidLazyPlugin = (ctx: any) => async () => {
+  const mod = await loadMermaid()
+  for (const p of mod.mermaidPlugin) { await p(ctx)() }
+  if (_queuedConfig) { ctx.update(mod.mermaidConfig.key, mod.mergeMermaidConfig(_queuedConfig)) }
+}
+
 export const mermaidPlugin = [
-  ...officialPlugin,
+  mermaidLazyPlugin,
   mermaidSanitizePlugin,
 ]
+
+// Config stubs
+export const mermaidConfig = { get key() { return Symbol.for("mermaid") } }
+let _queuedConfig: any = null
+export const mergeMermaidConfig = (opts: any) => { _queuedConfig = opts; return opts }
+export const insertMermaidCommand = { key: Symbol.for("mermaid-insert") }
+export const mermaidSlashMenuItem = { key: Symbol.for("mermaid-slash") }

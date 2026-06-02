@@ -29,8 +29,18 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'index.html')
+        },
+        output: {
+          manualChunks: {
+            mermaid: ['mermaid', '@xz-summer/milkdown-mermaid'],
+            katex: ['katex'],
+            codemirror: ['@codemirror/view', '@codemirror/state', '@codemirror/language', '@codemirror/language-data', '@lezer/highlight'],
+            milkdown: ['@milkdown/kit'],
+          }
         }
-      }
+      },
+      minify: 'esbuild',
+      cssCodeSplit: true,
     },
     plugins: [react()],
     define: {

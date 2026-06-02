@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect } from 'react'
+﻿import { useState, useRef, useEffect } from 'react'
 import { useEditorStore, getActiveTheme, applyTheme, themePresets, getRecentFiles, getThemeMode, setThemeMode } from '../store/editorStore'
 
 export default function TitleBarDropdown() {
   const [open, setOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
+  const [recentOpen, setRecentOpen] = useState(false)
+  const recentTimeout = useRef<ReturnType<typeof setTimeout>>(undefined)
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const exportTimeout = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -18,7 +20,7 @@ export default function TitleBarDropdown() {
       const target = e.target as HTMLElement
       if (btnRef.current?.contains(target)) return
       if (panelRef.current?.contains(target)) return
-      setOpen(false); setExportOpen(false)
+      setOpen(false); setExportOpen(false); setRecentOpen(false)
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
@@ -63,7 +65,7 @@ export default function TitleBarDropdown() {
   return (
     <div className="dropdown-wrapper">
       <button className="toolbar-btn" ref={btnRef} onClick={() => setOpen(!open)}>
-        菜单 &#9660;
+        菜单
       </button>
       {open && (
         <div className="dropdown-panel" ref={panelRef}>
@@ -73,16 +75,24 @@ export default function TitleBarDropdown() {
           <button className={itemClass()} onClick={() => { setOpen(false); window.electronAPI?.newWindow() }}>新建窗口</button>
           <div className="context-menu-separator" />
           {recent.length > 0 && (
-            <>
-              <div style={{ fontSize: 11, padding: '4px 12px', color: 'var(--color-muted)' }}>最近打开</div>
-              {recent.slice(0, 20).map((f) => (
-                <button key={f.path} className={itemClass()} title={f.path} onClick={() => handleOpenRecent(f.path, f.name)}>
-                  {f.name}
-                </button>
-              ))}
-              <div className="context-menu-separator" />
-            </>
+            <div
+              className="submenu-container"
+              onMouseEnter={() => { clearTimeout(recentTimeout.current); setRecentOpen(true) }}
+              onMouseLeave={() => { recentTimeout.current = setTimeout(() => setRecentOpen(false), 200) }}
+            >
+              <button className={itemClass()}>最近打开文件 &#9656;</button>
+              {recentOpen && (
+                <div className="submenu-panel" onMouseEnter={() => { clearTimeout(recentTimeout.current); setRecentOpen(true) }}>
+                  {recent.slice(0, 10).map((f) => (
+                    <button key={f.path} className={itemClass()} title={f.path} onClick={() => handleOpenRecent(f.path, f.name)}>
+                      {f.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
+          <div className="context-menu-separator" />
           <button className={itemClass()} onClick={() => { setOpen(false); useEditorStore.getState().saveFile() }}>保存</button>
           <button className={itemClass()} onClick={() => { setOpen(false); useEditorStore.getState().saveFileAs() }}>另存为</button>
           <div className="context-menu-separator" />
@@ -91,7 +101,7 @@ export default function TitleBarDropdown() {
             onMouseEnter={() => { clearTimeout(exportTimeout.current); setExportOpen(true) }}
             onMouseLeave={() => { exportTimeout.current = setTimeout(() => setExportOpen(false), 200) }}
           >
-            <button className={itemClass()}>导出 &#9660;</button>
+            <button className={itemClass()}>导出</button>
             {exportOpen && (
               <div className="submenu-panel" onMouseEnter={() => { clearTimeout(exportTimeout.current); setExportOpen(true) }}>
                 <button className={itemClass()} onClick={handleExportPdf}>PDF</button>

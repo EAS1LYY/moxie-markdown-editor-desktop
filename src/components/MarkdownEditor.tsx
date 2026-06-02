@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState } from 'react'
+ï»¿import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
@@ -126,7 +126,7 @@ function MilkdownEditorInner() {
               }
             },
           }))
-          ctx.update(mermaidConfig.key, mergeMermaidConfig({
+          mergeMermaidConfig({
             mermaidOptions: {
               startOnLoad: false,
               theme: 'default',
@@ -134,9 +134,9 @@ function MilkdownEditorInner() {
               maxTextSize: 50000,
               maxEdges: 500,
             },
-            placeholder: 'äÖÈ¾ÖÐ...',
+            placeholder: 'ï¿½ï¿½È¾ï¿½ï¿½...',
             errorPrefix: 'Mermaid Error: '
-          }))
+          })
         })
       plugins.forEach(p => {
         if (Array.isArray(p)) p.forEach(x => editor.use(x))
@@ -301,7 +301,7 @@ function MilkdownEditorInner() {
             autoFocus
             spellCheck={spellCheckEnabled}
           />
-          <div className="source-view-hint">Ö±½Ó±à¼­ Markdown Ô´Âë¡£µã»÷±à¼­Æ÷Íâ²¿»ò°´ Esc ·µ»ØÔ¤ÀÀ¡£</div>
+          <div className="source-view-hint">Ö±ï¿½Ó±à¼­ Markdown Ô´ï¿½ë¡£ï¿½ï¿½ï¿½ï¿½à¼­ï¿½ï¿½ï¿½â²¿ï¿½ï¿½ Esc ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½</div>
         </div>
       )}
       <div style={{ display: sourceView ? "none" : "block", width: "100%" }}>

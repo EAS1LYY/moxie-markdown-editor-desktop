@@ -1,5 +1,5 @@
-﻿appId: com.markdown-editor.app
-productName: Markdown Editor
+﻿appId: com.moxie.app
+productName: 墨写
 directories:
   buildResources: resources
   output: dist
@@ -14,7 +14,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Markdown Editor
+  shortcutName: 墨写
   include: build/installer.nsh
   installerIcon: resources/icon.png
   installerHeaderIcon: resources/icon.png
