@@ -1,4 +1,4 @@
-ï»¿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -7,7 +7,7 @@
    Math (KaTeX) & Mermaid rendering
    ========================================= */
 
-/* Hide math source text â€” zero visual space, present in DOM */
+/* Hide math source text ¡ª zero visual space, present in DOM */
 .math-source {
   font-size: 0 !important;
   line-height: 0 !important;
@@ -19,7 +19,7 @@
   overflow: hidden !important;
 }
 
-/* Math in edit mode â€” source visible with highlight */
+/* Math in edit mode ¡ª source visible with highlight */
 .math-editing {
   background: rgba(255, 235, 59, 0.15);
   border-radius: 3px;
@@ -37,7 +37,7 @@
 .math-katex-inline:hover { opacity: 0.85; }
 .math-katex-inline .katex { font-size: 1.1em; color: inherit; }
 
-/* Display KaTeX widget â€” block-level div, renders with displayMode:true */
+/* Display KaTeX widget ¡ª block-level div, renders with displayMode:true */
 .math-katex-display {
   display: block !important;
   left: auto !important;
@@ -55,7 +55,7 @@
 
 /* Mermaid: hide the source code block */
 
-/* Mermaid rendered widget â€” full-width block */
+/* Mermaid rendered widget ¡ª full-width block */
 
 body {
   background-color: var(--bg-body);
@@ -750,7 +750,7 @@ body {
 
 .milkdown p { margin-bottom: 1em; }
 
-/* Inline code â€” only target code that is NOT inside a pre */
+/* Inline code ¡ª only target code that is NOT inside a pre */
 .ProseMirror > p code,
 .ProseMirror > h1 code,
 .ProseMirror > h2 code,
@@ -847,10 +847,12 @@ pre.ProseMirror-selectednode {
   border-radius: 6px;
 }
 
-/* Selected table */
+/* Selected table ¡ª no outline */
+.milkdown-table-block.ProseMirror-selectednode,
+.milkdown-table-block .ProseMirror-selectednode,
 table.ProseMirror-selectednode {
-  outline: 2px solid #4a9eff;
-  outline-offset: 2px;
+  outline: none !important;
+  outline-offset: 0;
 }
 
 /* Selected blockquote */
@@ -929,7 +931,7 @@ blockquote.ProseMirror-selectednode {
 }
 
 /* ==========================================
-   12c. PrismJS Syntax Highlighting â€” Light Theme
+   12c. PrismJS Syntax Highlighting ¡ª Light Theme
    ========================================== */
 .milkdown pre code .token.comment,
 .milkdown pre code .token.prolog,
@@ -962,7 +964,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown pre code .token.variable { color: #e36209; }
 
 /* ==========================================
-   12d. PrismJS Syntax Highlighting â€” Dark
+   12d. PrismJS Syntax Highlighting ¡ª Dark
    ========================================== */
 :root[data-theme="dark"] .milkdown pre code .token.comment,
 :root[data-theme="dark"] .milkdown pre code .token.prolog,
@@ -995,7 +997,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="dark"] .milkdown pre code .token.variable { color: #ffa657; }
 
 /* ==========================================
-   12e. PrismJS Syntax Highlighting â€” Sepia
+   12e. PrismJS Syntax Highlighting ¡ª Sepia
    ========================================== */
 :root[data-theme="sepia"] .milkdown pre code .token.comment,
 :root[data-theme="sepia"] .milkdown pre code .token.prolog,
@@ -1028,7 +1030,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="sepia"] .milkdown pre code .token.variable { color: #b86c14; }
 
 /* ==========================================
-   12f. PrismJS Syntax Highlighting â€” Nord
+   12f. PrismJS Syntax Highlighting ¡ª Nord
    ========================================== */
 :root[data-theme="nord"] .milkdown pre code .token.comment,
 :root[data-theme="nord"] .milkdown pre code .token.prolog,
@@ -1607,7 +1609,7 @@ blockquote.ProseMirror-selectednode {
    Math (KaTeX) & Mermaid rendering
    ========================================= */
 
-/* Inline math: hide source text â€” keeps layout for cursor tracking */
+/* Inline math: hide source text ¡ª keeps layout for cursor tracking */
 .math-source {
   font-size: 0 !important;
   line-height: 0 !important;
@@ -1619,7 +1621,7 @@ blockquote.ProseMirror-selectednode {
   overflow: hidden !important;
 }
 
-/* Math in edit mode â€” source visible with highlight */
+/* Math in edit mode ¡ª source visible with highlight */
 .math-editing {
   background: rgba(255, 235, 59, 0.15);
   border-radius: 3px;
@@ -1659,9 +1661,9 @@ blockquote.ProseMirror-selectednode {
 /* Mermaid: hide the source code block */
 
 /* Mermaid rendered widget */
-/* === Milkdown codeBlockComponent â€” override to match old pre/code look === */
+/* === Milkdown codeBlockComponent ¡ª override to match old pre/code look === */
 
-/* Container â€” same as old pre */
+/* Container ¡ª same as old pre */
 .milkdown-code-block {
   background: #f6f8fa;
   border: 1px solid #d0d7de;
@@ -1796,7 +1798,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown-code-block .expand-icon {
   display: none !important;
 }
-/* CodeMirror â€” transparent, inherit */
+/* CodeMirror ¡ª transparent, inherit */
 .milkdown-code-block .cm-editor {
   background: transparent !important;
   font-family: inherit !important;
@@ -1826,7 +1828,7 @@ blockquote.ProseMirror-selectednode {
   background: rgba(0,122,204,0.2) !important;
 }
 
-/* Placeholder â€” match old pre/code */
+/* Placeholder ¡ª match old pre/code */
 /* CM6 syntax highlighting token colors */
 .milkdown-code-block .cm-editor .tok-comment { color: #6a737d; font-style: italic; }
 .milkdown-code-block .cm-editor .tok-keyword { color: #d73a49; }
@@ -1973,7 +1975,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown .milkdown-table-block .handle[draggable] {
   user-select: none !important;
 }
-/* Override crepe display:none on drag-preview â€” keep in layout for drag positioning */
+/* Override crepe display:none on drag-preview ¡ª keep in layout for drag positioning */
 .milkdown .milkdown-table-block .drag-preview[data-show='false'] {
   display: flex !important;
   visibility: hidden;

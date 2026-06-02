@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+﻿import { create } from 'zustand'
 
 type GetMarkdownFn = () => string
 type SetMarkdownFn = (markdown: string) => void
@@ -212,8 +212,8 @@ function saveImageSaveMode(mode: ImageSaveMode) {
 
 // --- Spell Check ---
 
-export interface FeatureFlags { breadcrumbEnabled: boolean; tabBarEnabled: boolean; miniMapEnabled: boolean; globalSearchEnabled: boolean; imagePreviewEnabled: boolean; richTextCopyEnabled: boolean }
-function loadFeatures(): FeatureFlags { try { const s = localStorage.getItem('md-editor-features'); if (s) return JSON.parse(s) } catch {} return { breadcrumbEnabled: true, tabBarEnabled: true, miniMapEnabled: false, globalSearchEnabled: true, imagePreviewEnabled: true, richTextCopyEnabled: true } }
+export interface FeatureFlags { breadcrumbEnabled: boolean; tabBarEnabled: boolean; miniMapEnabled: boolean; globalSearchEnabled: boolean; imagePreviewEnabled: boolean; richTextCopyEnabled: boolean; floatingToolbarEnabled: boolean }
+function loadFeatures(): FeatureFlags { try { const s = localStorage.getItem('md-editor-features'); if (s) return JSON.parse(s) } catch {} return { breadcrumbEnabled: true, tabBarEnabled: true, miniMapEnabled: false, globalSearchEnabled: true, imagePreviewEnabled: true, richTextCopyEnabled: true, floatingToolbarEnabled: true } }
 function saveFeatures(f: FeatureFlags) { localStorage.setItem('md-editor-features', JSON.stringify(f)) }
 function loadSpellCheck(): boolean {
   return localStorage.getItem("md-editor-spell-check") !== "false"

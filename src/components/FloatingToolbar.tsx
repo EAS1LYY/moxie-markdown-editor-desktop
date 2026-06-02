@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react"
+﻿import { useEffect, useState, useCallback, useRef } from "react"
 import {
   Bold, Italic, Code, Link, Quote, List, ListOrdered,
   Heading1, Heading2, Heading3, CheckSquare, Table
@@ -11,6 +11,7 @@ import { wrapInList } from "@milkdown/kit/prose/schema-list"
 import { findParentNodeType } from "@milkdown/kit/prose"
 
 export default function FloatingToolbar() {
+  const floatingToolbarEnabled = useEditorStore((s) => s.features.floatingToolbarEnabled)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const [visible, setVisible] = useState(false)
   const toolbarRef = useRef<HTMLDivElement>(null)
@@ -139,7 +140,7 @@ export default function FloatingToolbar() {
     }
   }, [])
 
-  if (!visible || !pos) return null
+  if (!floatingToolbarEnabled || !visible || !pos) return null
 
   const buttons = [
     { action: "bold", Icon: Bold, label: "粗体" },

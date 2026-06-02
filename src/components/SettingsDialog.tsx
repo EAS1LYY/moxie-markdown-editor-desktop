@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+﻿import { useState, useCallback, useRef } from 'react'
 import {
   useEditorStore, themePresets, getActiveTheme, applyTheme,
   getThemeMode, setThemeMode,
@@ -210,6 +210,7 @@ export default function SettingsDialog() {
               ['miniMapEnabled', '迷你地图'],
              ['imagePreviewEnabled', '图片预览'],
               ['richTextCopyEnabled', '富文本复制'],
+             ['floatingToolbarEnabled', '悬浮工具栏'],
             ] as [keyof FeatureFlags, string][]).map(([key, label]) => (
               <div key={key} className="customization-row">
                 <label>{label}</label>

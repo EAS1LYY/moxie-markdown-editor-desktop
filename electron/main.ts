@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, Menu } from 'electron'
+﻿import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from 'electron'
 import { join } from 'path'
 import { readFile, writeFile, readdir, stat, mkdir } from 'fs/promises'
 import { createMenu } from './menu'
@@ -277,6 +277,13 @@ ipcMain.handle('export:pdf', async () => {
   return true
 })
 
+
+// Open external URL
+ipcMain.handle('open:external', async (_event, url: string) => {
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return false
+  await shell.openExternal(url)
+  return true
+})
 // --------------- App Lifecycle ---------------
 
 app.whenReady().then(() => {

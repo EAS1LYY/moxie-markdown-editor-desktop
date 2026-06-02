@@ -33,6 +33,7 @@ export interface ElectronAPI {
   saveImage: (sourcePath: string, base64: string) => Promise<string | null>
   getImageFolder: () => Promise<string | null>
   setSpellCheck: (enabled: boolean) => void
+  openExternal: (url: string) => Promise<boolean>
 }
 
 declare global {

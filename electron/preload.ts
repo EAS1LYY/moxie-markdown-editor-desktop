@@ -42,4 +42,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   setSpellCheck: (enabled: boolean) =>
     ipcRenderer.send('spell:set', enabled),
+  openExternal: (url: string) => ipcRenderer.invoke('open:external', url),
 })

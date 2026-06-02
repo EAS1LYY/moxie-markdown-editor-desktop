@@ -1,4 +1,4 @@
-﻿import { useEffect, useCallback, useState } from 'react'
+import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
@@ -15,6 +15,7 @@ import { placeholderPlugin } from '../editor-plugins/placeholder'
 import { tripleEnterExitCodePlugin } from '../editor-plugins/tripleEnterExitCode'
 import { contextMenuBridge } from '../editor-plugins/contextMenuBridge'
 import { contextMenuPlugin } from '../editor-plugins/contextMenuPlugin'
+import { linkClickPlugin } from '../editor-plugins/linkClickPlugin'
 import { shortcutKeymapPlugin } from '../editor-plugins/shortcutKeymap'
 import { codeHighlightPlugin } from '../editor-plugins/codeHighlightPlugin'
 import { emojiAutocompletePlugin } from './emojiAutocomplete'
@@ -66,6 +67,7 @@ function MilkdownEditorInner() {
       const plugins: any[] = [
         commonmark, gfm, history, listener, placeholderPlugin,
         tripleEnterExitCodePlugin, upload, contextMenuPlugin,
+        linkClickPlugin,
         shortcutKeymapPlugin, codeHighlightPlugin, ...codeBlockComponent, ...tableBlock,
         emojiAutocompletePlugin, mathRenderPlugin, mermaidPlugin
       ]
@@ -132,7 +134,7 @@ function MilkdownEditorInner() {
               maxTextSize: 50000,
               maxEdges: 500,
             },
-            placeholder: '渲染中...',
+            placeholder: '��Ⱦ��...',
             errorPrefix: 'Mermaid Error: '
           }))
         })
@@ -299,7 +301,7 @@ function MilkdownEditorInner() {
             autoFocus
             spellCheck={spellCheckEnabled}
           />
-          <div className="source-view-hint">直接编辑 Markdown 源码。点击编辑器外部或按 Esc 返回预览。</div>
+          <div className="source-view-hint">ֱ�ӱ༭ Markdown Դ�롣����༭���ⲿ�� Esc ����Ԥ����</div>
         </div>
       )}
       <div style={{ display: sourceView ? "none" : "block", width: "100%" }}>

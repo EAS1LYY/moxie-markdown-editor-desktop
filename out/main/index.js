@@ -318,6 +318,11 @@ electron.ipcMain.handle("export:pdf", async () => {
   mainWindow.webContents.send("trigger:print");
   return true;
 });
+electron.ipcMain.handle("open:external", async (_event, url) => {
+  if (!url.startsWith("http://") && !url.startsWith("https://")) return false;
+  await electron.shell.openExternal(url);
+  return true;
+});
 electron.app.whenReady().then(() => {
   createWindow();
   electron.app.on("activate", () => {

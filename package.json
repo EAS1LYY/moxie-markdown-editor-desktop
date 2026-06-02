@@ -1,40 +1,40 @@
 {
-  "name": "markdown-editor",
-  "version": "1.0.0",
-  "description": "Typora-style WYSIWYG Markdown Editor built with Electron, React, and Milkdown",
-  "main": "./out/main/index.js",
-  "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "preview": "electron-vite preview",
-    "pack": "electron-vite build && electron-builder --dir",
-    "dist": "electron-vite build && electron-builder"
-  },
-  "author": "",
-  "license": "MIT",
-  "dependencies": {
-    "@milkdown/kit": "^7.21.1",
-    "@milkdown/react": "^7.21.1",
-    "@types/prismjs": "^1.26.6",
-    "@xz-summer/milkdown-mermaid": "^0.1.2",
-    "katex": "^0.17.0",
-    "lucide-react": "^1.17.0",
-    "mermaid": "^11.15.0",
-    "prismjs": "^1.30.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "zustand": "^5.0.14"
-  },
-  "devDependencies": {
-    "@types/react": "^19.2.15",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^4.7.0",
-    "autoprefixer": "^10.5.0",
-    "electron": "^42.3.0",
-    "electron-builder": "^26.8.1",
-    "electron-vite": "^5.0.0",
-    "postcss": "^8.5.15",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^6.0.3"
-  }
+    "name":  "markdown-editor",
+    "version":  "1.0.0",
+    "description":  "Typora-style WYSIWYG Markdown Editor built with Electron, React, and Milkdown",
+    "main":  "./out/main/index.js",
+    "scripts":  {
+                    "dev":  "electron-vite dev",
+                    "build":  "electron-vite build",
+                    "preview":  "electron-vite preview",
+                    "pack":  "electron-vite build \u0026\u0026 electron-builder --dir",
+                    "dist":  "electron-vite build \u0026\u0026 electron-builder"
+                },
+    "author":  "",
+    "license":  "MIT",
+    "dependencies":  {
+                         "@milkdown/kit":  "^7.21.1",
+                         "@milkdown/react":  "^7.21.1",
+                         "@types/prismjs":  "^1.26.6",
+                         "@xz-summer/milkdown-mermaid":  "^0.1.2",
+                         "katex":  "^0.17.0",
+                         "lucide-react":  "^1.17.0",
+                         "mermaid":  "^11.15.0",
+                         "prismjs":  "^1.30.0",
+                         "react":  "^19.2.6",
+                         "react-dom":  "^19.2.6",
+                         "zustand":  "^5.0.14"
+                     },
+    "devDependencies":  {
+                            "@types/react":  "^19.2.15",
+                            "@types/react-dom":  "^19.2.3",
+                            "@vitejs/plugin-react":  "^4.7.0",
+                            "autoprefixer":  "^10.5.0",
+                            "electron":  "^42.3.0",
+                            "electron-builder":  "^26.8.1",
+                            "electron-vite":  "^5.0.0",
+                            "postcss":  "^8.5.15",
+                            "tailwindcss":  "^3.4.19",
+                            "typescript":  "^6.0.3"
+                        }
 }

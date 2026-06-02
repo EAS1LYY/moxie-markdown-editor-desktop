@@ -1,4 +1,4 @@
-appId: com.markdown-editor.app
+﻿appId: com.markdown-editor.app
 productName: Markdown Editor
 directories:
   buildResources: resources
@@ -12,6 +12,14 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Markdown Editor
+  include: build/installer.nsh
+  installerIcon: resources/icon.png
+  installerHeaderIcon: resources/icon.png
+  license: resources/LICENSE.txt
+  language: 2052
 mac:
   target:
     - dmg
