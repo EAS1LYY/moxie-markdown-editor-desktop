@@ -258,7 +258,7 @@ export default function SettingsDialog() {
             <div className='settings-section-title'>关于本软件</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, color: 'var(--color-text)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                <div style={{ width: 64, height: 64, borderRadius: 14, background: '#4a9eff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, color: '#fff', fontWeight: 700 }}>M</div>
+                <img src="/resources/icon.png" style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover' }} alt="墨写" />
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 700 }}>墨写</div>
                   <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>版本 1.0.0</div>
