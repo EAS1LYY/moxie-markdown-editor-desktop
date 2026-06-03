@@ -1,10 +1,11 @@
-{
+﻿{
     "name":  "markdown-editor",
     "version":  "1.0.0",
     "description":  "墨写 - 所见即所得 Markdown 编辑器",
     "main":  "./out/main/index.js",
     "scripts":  {
                     "dev":  "electron-vite dev",
+                    "docs":  "npx serve test-docs/墨写文档 -p 3000",
                     "build":  "electron-vite build",
                     "preview":  "electron-vite preview",
                     "pack":  "electron-vite build \u0026\u0026 electron-builder --dir",

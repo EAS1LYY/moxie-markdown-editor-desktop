@@ -17,9 +17,9 @@
 
 ## 开关
 
-在 [功能开关](../settings/features.md) 中开启/关闭「面包屑导航」。
+在 [功能开关](settings/features.md) 中开启/关闭「面包屑导航」。
 
 ## 相关文档
 
-- [迷你地图](minimap.md)
-- [功能开关](../settings/features.md)
+- [迷你地图](views/minimap.md)
+- [功能开关](settings/features.md)

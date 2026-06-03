@@ -19,6 +19,6 @@
 
 ## 相关文档
 
-- [快捷键](../editor/shortcuts.md)
-- [侧边栏](sidebar.md)
-- [源码模式](source-mode.md)
+- [快捷键](editor/shortcuts.md)
+- [侧边栏](views/sidebar.md)
+- [源码模式](views/source-mode.md)

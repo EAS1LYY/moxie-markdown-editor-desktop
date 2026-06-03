@@ -26,5 +26,5 @@
 
 ## 相关文档
 
-- [主题](themes.md)
-- [功能开关](features.md)
+- [主题](settings/themes.md)
+- [功能开关](settings/features.md)

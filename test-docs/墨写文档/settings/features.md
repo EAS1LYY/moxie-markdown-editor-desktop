@@ -6,10 +6,10 @@
 
 | 开关 | 默认 | 说明 | 文档 |
 |------|------|------|------|
-| 面包屑导航 | 开启 | 编辑器顶部标题层级导航 | [面包屑](../views/breadcrumb.md) |
-| 多标签页 | 开启 | 同时打开多个文件 | [多标签页](../file-management/tabs.md) |
-| 迷你地图 | 关闭 | 右侧文档缩略图 | [迷你地图](../views/minimap.md) |
-| 图片预览 | 开启 | 双击图片打开大图 | [图片](../editor/images.md) |
+| 面包屑导航 | 开启 | 编辑器顶部标题层级导航 | [面包屑](views/breadcrumb.md) |
+| 多标签页 | 开启 | 同时打开多个文件 | [多标签页](file-management/tabs.md) |
+| 迷你地图 | 关闭 | 右侧文档缩略图 | [迷你地图](views/minimap.md) |
+| 图片预览 | 开启 | 双击图片打开大图 | [图片](editor/images.md) |
 | 富文本复制 | 开启 | 复制时保留格式 | — |
 | 悬浮工具栏 | 开启 | 选中文字弹出格式工具栏 | — |
 | 拼写检查 | 开启 | 英文拼写纠错 | — |
@@ -20,5 +20,5 @@
 
 ## 相关文档
 
-- [外观自定义](appearance.md)
-- [快捷键配置](shortcuts-config.md)
+- [外观自定义](settings/appearance.md)
+- [快捷键配置](settings/shortcuts-config.md)

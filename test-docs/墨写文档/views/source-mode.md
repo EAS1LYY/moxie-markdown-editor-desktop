@@ -22,5 +22,5 @@
 
 ## 相关文档
 
-- [专注模式](focus-mode.md)
-- [快捷键](../editor/shortcuts.md)
+- [专注模式](views/focus-mode.md)
+- [快捷键](editor/shortcuts.md)

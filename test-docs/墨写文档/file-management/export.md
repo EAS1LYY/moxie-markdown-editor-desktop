@@ -28,4 +28,4 @@
 
 ## 相关文档
 
-- [快速开始](../quick-start.md)
+- [快速开始](quick-start.md)

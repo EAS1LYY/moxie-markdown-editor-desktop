@@ -30,5 +30,5 @@
 
 ## 相关文档
 
-- [快捷键](shortcuts.md)
+- [快捷键](editor/shortcuts.md)
 - [常见问题](../faq.md#表格拖拽无反应)

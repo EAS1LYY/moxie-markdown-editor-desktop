@@ -24,8 +24,8 @@
 
 ## 自定义
 
-主题系统通过 CSS 变量实现，开发者可自定义颜色变量。详见 [外观自定义](appearance.md)。
+主题系统通过 CSS 变量实现，开发者可自定义颜色变量。详见 [外观自定义](settings/appearance.md)。
 
 ## 相关文档
 
-- [外观自定义](appearance.md)
+- [外观自定义](settings/appearance.md)

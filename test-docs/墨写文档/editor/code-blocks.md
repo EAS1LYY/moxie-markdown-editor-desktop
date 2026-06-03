@@ -31,4 +31,4 @@
 
 ## 相关文档
 
-- [快捷键](shortcuts.md)
+- [快捷键](editor/shortcuts.md)

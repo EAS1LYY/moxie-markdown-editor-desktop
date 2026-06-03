@@ -6,7 +6,7 @@
 
 | 标签 | 功能 |
 |------|------|
-| 文件 | [文件树](../file-management/file-tree.md) — 浏览和打开文件 |
+| 文件 | [文件树](file-management/file-tree.md) — 浏览和打开文件 |
 | 大纲 | 大纲 — 当前文档标题层级导航 |
 
 ## 切换侧边栏
@@ -26,5 +26,5 @@
 
 ## 相关文档
 
-- [文件树](../file-management/file-tree.md)
-- [快捷键](../editor/shortcuts.md)
+- [文件树](file-management/file-tree.md)
+- [快捷键](editor/shortcuts.md)

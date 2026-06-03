@@ -15,7 +15,7 @@
 |------|------|
 | 展开/折叠目录 | 点击文件夹名 |
 | 打开文件 | 点击文件名 |
-| 切换排序 | [设置 → 功能](../settings/features.md) → 按名称 / 按日期 |
+| 切换排序 | [设置 → 功能](settings/features.md) → 按名称 / 按日期 |
 
 ## 注意事项
 
@@ -24,5 +24,5 @@
 
 ## 相关文档
 
-- [多标签页](tabs.md)
-- [功能开关](../settings/features.md)
+- [多标签页](file-management/tabs.md)
+- [功能开关](settings/features.md)

@@ -23,5 +23,5 @@
 
 ## 相关文档
 
-- [快捷键](shortcuts.md)
-- [悬浮工具栏](../settings/features.md)（在功能开关中配置）
+- [快捷键](editor/shortcuts.md)
+- [悬浮工具栏](settings/features.md)（在功能开关中配置）

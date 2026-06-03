@@ -4,7 +4,7 @@
 
 ## 开关
 
-在 [功能开关](../settings/features.md) 中开启/关闭「迷你地图」。
+在 [功能开关](settings/features.md) 中开启/关闭「迷你地图」。
 
 ## 导航
 
@@ -20,5 +20,5 @@
 
 ## 相关文档
 
-- [面包屑导航](breadcrumb.md)
-- [功能开关](../settings/features.md)
+- [面包屑导航](views/breadcrumb.md)
+- [功能开关](settings/features.md)

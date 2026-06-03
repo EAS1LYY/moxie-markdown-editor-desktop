@@ -21,9 +21,9 @@
 
 ## 开关
 
-在 [功能开关](../settings/features.md) 中可关闭多标签页。关闭后，打开新文件会替换当前文件。
+在 [功能开关](settings/features.md) 中可关闭多标签页。关闭后，打开新文件会替换当前文件。
 
 ## 相关文档
 
-- [文件树](file-tree.md)
-- [功能开关](../settings/features.md)
+- [文件树](file-management/file-tree.md)
+- [功能开关](settings/features.md)

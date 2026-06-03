@@ -1,6 +1,6 @@
 ﻿# 快捷键配置
 
-所有 [编辑器快捷键](../editor/shortcuts.md) 均可在设置中重新绑定。
+所有 [编辑器快捷键](editor/shortcuts.md) 均可在设置中重新绑定。
 
 ## 自定义快捷键
 
@@ -28,4 +28,4 @@
 
 ## 相关文档
 
-- [快捷键列表](../editor/shortcuts.md)
+- [快捷键列表](editor/shortcuts.md)

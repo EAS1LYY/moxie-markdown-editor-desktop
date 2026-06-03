@@ -15,7 +15,7 @@
 | 双击图片 | 打开大图预览浮层 |
 | 点击浮层外部 | 关闭预览 |
 
-预览功能需在 [功能开关](../settings/features.md) 中开启「图片预览」。
+预览功能需在 [功能开关](settings/features.md) 中开启「图片预览」。
 
 ## 图片存储
 
@@ -23,4 +23,4 @@
 
 ## 相关文档
 
-- [功能开关](../settings/features.md)
+- [功能开关](settings/features.md)
