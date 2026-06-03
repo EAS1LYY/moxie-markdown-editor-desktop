@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+﻿import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 contextBridge.exposeInMainWorld('electronAPI', {
   openFile: () => ipcRenderer.invoke('file:open'),
@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.removeAllListeners('menu:save-file')
     ipcRenderer.removeAllListeners('trigger:print')
   },
+
+  getPathForFile: (file: File) => webUtils.getPathForFile(file),
 
   onFileDrop: (callback: (filePath: string) => void) =>
     ipcRenderer.on('file:dropped', (_event, filePath: string) => callback(filePath)),

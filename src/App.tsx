@@ -44,25 +44,46 @@ export default function App() {
   }, [activeFileName, isDirty])
 
 
-  // Drag and drop file open
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    if (e.dataTransfer?.types?.includes('Files')) { e.dataTransfer.dropEffect = "copy" }
+  // Drag and drop file open — capture phase to intercept before ProseMirror
+  useEffect(() => {
+    const handleDragOver = (e: DragEvent) => {
+      const dt = e.dataTransfer
+      if (!dt) return
+      // Only intercept OS file drops; internal drags (table etc) pass through
+      if (dt.types.includes('Files')) {
+        e.preventDefault()
+        dt.dropEffect = "copy"
+      }
+    }
+    const handleDrop = (e: DragEvent) => {
+      const dt = e.dataTransfer
+      if (!dt) return
+      // Only handle OS file drops; internal drags have no files
+      if (!dt.types.includes('Files') || dt.files.length === 0) return
+      e.preventDefault()
+      e.stopPropagation()
+      const file = dt.files[0]
+      if (!file) return
+      const api = window.electronAPI
+      if (!api) return
+      const filePath = api.getPathForFile(file)
+      if (!filePath) return
+      const name = filePath.split(/[/\\]/).pop() || "Untitled"
+      api.readFile(filePath).then((content) => {
+        useEditorStore.getState().loadFileContent(filePath, name, content)
+      }).catch((err) => {
+        console.error('[DROP] Failed to read file:', err)
+      })
+    }
+    // Capture phase fires BEFORE ProseMirror's own handlers
+    window.addEventListener('dragover', handleDragOver, true)
+    window.addEventListener('drop', handleDrop, true)
+    return () => {
+      window.removeEventListener('dragover', handleDragOver, true)
+      window.removeEventListener('drop', handleDrop, true)
+    }
   }, [])
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    const file = e.dataTransfer?.files?.[0]
-    if (!file) return
-    const filePath = (file as any).path
-    if (!filePath) return
-    const name = filePath.split(/[/\\]/).pop() || "Untitled"
-    const api = window.electronAPI
-    if (!api) return
-    api.readFile(filePath).then((content) => {
-      useEditorStore.getState().loadFileContent(filePath, name, content)
-    })
-  }, [])
   const handleTableInsert = (rows: number, cols: number) => {
     const header = '|' + Array(cols).fill(' Header ').join('|') + '|'
     const sep = '|' + Array(cols).fill(' ------ ').join('|') + '|'
@@ -84,7 +105,7 @@ export default function App() {
   }, [isDirty])
 
   return (
-    <div className="app-window" onDragOver={handleDragOver} onDrop={handleDrop}>
+    <div className="app-window">
       <TitleBar />
       <TabBar />
       <div className="main-layout">

@@ -22,6 +22,7 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
     electron.ipcRenderer.removeAllListeners("menu:save-file");
     electron.ipcRenderer.removeAllListeners("trigger:print");
   },
+  getPathForFile: (file) => electron.webUtils.getPathForFile(file),
   onFileDrop: (callback) => electron.ipcRenderer.on("file:dropped", (_event, filePath) => callback(filePath)),
   removeFileDropListener: () => electron.ipcRenderer.removeAllListeners("file:dropped"),
   saveImage: (sourcePath, base64) => electron.ipcRenderer.invoke("image:save", sourcePath, base64),

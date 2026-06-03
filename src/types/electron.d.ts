@@ -1,4 +1,4 @@
-export interface FileInfo {
+﻿export interface FileInfo {
   name: string
   path: string
   isDirectory: boolean
@@ -28,6 +28,7 @@ export interface ElectronAPI {
   onMenuSaveFile: (callback: () => void) => void
   onPrintTrigger: (callback: () => void) => void
   removeMenuListeners: () => void
+  getPathForFile: (file: File) => string
   onFileDrop: (callback: (filePath: string) => void) => void
   removeFileDropListener: () => void
   saveImage: (sourcePath: string, base64: string) => Promise<string | null>
