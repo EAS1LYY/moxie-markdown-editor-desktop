@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import type { FileInfo } from '../types/electron'
 
 interface Props {
@@ -7,6 +7,7 @@ interface Props {
   activePath: string | null
   onSelectFile: (file: FileInfo) => void
   onToggleFolder: (folder: FileInfo) => void
+  onContextMenu: (e: React.MouseEvent, item: FileInfo) => void
 }
 
 function FileIcon({ isDirectory, isOpen }: { isDirectory: boolean; isOpen?: boolean }) {
@@ -27,7 +28,7 @@ function FileIcon({ isDirectory, isOpen }: { isDirectory: boolean; isOpen?: bool
   )
 }
 
-export default function FileTree({ items, level, activePath, onSelectFile, onToggleFolder }: Props) {
+export default function FileTree({ items, level, activePath, onSelectFile, onToggleFolder, onContextMenu }: Props) {
   return (
     <ul className="file-tree" style={level > 0 ? { paddingLeft: 14 } : undefined}>
       {items.map((item) => (
@@ -38,13 +39,14 @@ export default function FileTree({ items, level, activePath, onSelectFile, onTog
           activePath={activePath}
           onSelectFile={onSelectFile}
           onToggleFolder={onToggleFolder}
+          onContextMenu={onContextMenu}
         />
       ))}
     </ul>
   )
 }
 
-function FileTreeItem({ item, level, activePath, onSelectFile, onToggleFolder }: Omit<Props, 'items'> & { item: FileInfo }) {
+function FileTreeItem({ item, level, activePath, onSelectFile, onToggleFolder, onContextMenu }: Omit<Props, 'items'> & { item: FileInfo }) {
   const [expanded, setExpanded] = useState(false)
   const hasChildren = item.isDirectory
 
@@ -59,11 +61,18 @@ function FileTreeItem({ item, level, activePath, onSelectFile, onToggleFolder }:
     }
   }
 
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    onContextMenu(e, item)
+  }
+
   return (
     <li>
       <div
         className={`tree-item${activePath === item.path ? ' active' : ''}`}
         onClick={handleClick}
+        onContextMenu={handleContextMenu}
       >
         {hasChildren ? (
           <span className={`chevron${expanded ? ' open' : ''}`}>
@@ -86,6 +95,7 @@ function FileTreeItem({ item, level, activePath, onSelectFile, onToggleFolder }:
           activePath={activePath}
           onSelectFile={onSelectFile}
           onToggleFolder={onToggleFolder}
+          onContextMenu={onContextMenu}
         />
       )}
     </li>

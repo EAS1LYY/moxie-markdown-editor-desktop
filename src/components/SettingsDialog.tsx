@@ -211,6 +211,7 @@ export default function SettingsDialog() {
              ['imagePreviewEnabled', '图片预览'],
               ['richTextCopyEnabled', '富文本复制'],
              ['floatingToolbarEnabled', '悬浮工具栏'],
+             ['readOnlyEnabled', '只读模式'],
             ] as [keyof FeatureFlags, string][]).map(([key, label]) => (
               <div key={key} className="customization-row">
                 <label>{label}</label>

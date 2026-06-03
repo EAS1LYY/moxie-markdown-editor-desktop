@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState, useCallback } from 'react'
 import FileTree from './FileTree'
 import { useEditorStore } from '../store/editorStore'
-import { showConfirm } from './PromptDialog'
+import { showConfirm, showPrompt as showPromptDialog } from './PromptDialog'
 import type { FileInfo } from '../types/electron'
 import { Star } from 'lucide-react'
 
@@ -23,6 +23,7 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
   } = useEditorStore()
 
   const [files, setFiles] = useState<FileInfo[]>([])
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; item: FileInfo } | null>(null)
 
   useEffect(() => {
     if (rootFolderPath) {
@@ -30,32 +31,99 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
     }
   }, [rootFolderPath])
 
+  const refreshFiles = useCallback(() => {
+    if (rootFolderPath) {
+      window.electronAPI?.listDir(rootFolderPath).then(f => setFiles(sortFiles(f, fileSort)))
+    }
+  }, [rootFolderPath, fileSort])
+
   const handleSelectFile = async (file: FileInfo) => {
     if (file.isDirectory) return
-    // Skip if same file already open
     if (file.path === activeFilePath) return
-    // Prompt save if current file is dirty
     if (isDirty) {
       const action = await showConfirm('当前文件有未保存的更改，是否保存后再打开新文件？')
-      if (action) {
-        await saveFile()
-      }
+      if (action) await saveFile()
     }
     try {
       const content = await window.electronAPI!.readFile(file.path)
       loadFileContent(file.path, file.name, content)
-    } catch {
-      // file read error
-    }
+    } catch { /* file read error */ }
   }
 
   const handleToggleFolder = async (folder: FileInfo) => {
-    if (folder.children && folder.children.length > 0) return // already loaded
+    if (folder.children && folder.children.length > 0) return
     try {
       const children = await window.electronAPI!.listDir(folder.path)
       setFiles((prev) => updateChildren(prev, folder.path, children))
-    } catch {
-      // can't read folder
+    } catch { /* can't read folder */ }
+  }
+
+  // --- Right-click context menu ---
+  const handleContextMenu = (e: React.MouseEvent, item: FileInfo) => {
+    setCtxMenu({ x: e.clientX, y: e.clientY, item })
+  }
+
+  useEffect(() => {
+    if (!ctxMenu) return
+    const close = () => setCtxMenu(null)
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [ctxMenu])
+
+  const ctxAction = async (action: string) => {
+    if (!ctxMenu) return
+    const { item } = ctxMenu
+    setCtxMenu(null)
+    const api = window.electronAPI
+    if (!api) return
+
+    switch (action) {
+      case 'open':
+        if (!item.isDirectory) handleSelectFile(item)
+        break
+      case 'newFile': {
+        const name = await showPromptDialog('输入文件名（自动添加 .md）：')
+        if (name) {
+          const parentPath = item.isDirectory ? item.path : item.path.replace(/[/\\][^/\\]+$/, '')
+          await api.createFile(parentPath, name)
+          refreshFiles()
+        }
+        break
+      }
+      case 'newFolder': {
+        const name = await showPromptDialog('输入文件夹名：')
+        if (name) {
+          const parentPath = item.isDirectory ? item.path : item.path.replace(/[/\\][^/\\]+$/, '')
+          await api.createFolder(parentPath, name)
+          refreshFiles()
+        }
+        break
+      }
+      case 'rename': {
+        const name = await showPromptDialog('输入新名称：')
+        if (name) {
+          const newPath = await api.renameFile(item.path, name)
+          if (item.path === activeFilePath) {
+            loadFileContent(newPath, name, '')
+          }
+          refreshFiles()
+        }
+        break
+      }
+      case 'delete': {
+        const ok = await showConfirm(`确定要删除「${item.name}」吗？此操作不可撤销。`)
+        if (ok) {
+          await api.deleteFile(item.path, item.isDirectory)
+          refreshFiles()
+        }
+        break
+      }
+      case 'copyPath':
+        navigator.clipboard.writeText(item.path)
+        break
+      case 'reveal':
+        api.revealInExplorer(item.path)
+        break
     }
   }
 
@@ -67,7 +135,8 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
           {hidden ? '+' : '−'}
         </button>
       </div>
-      <div className="pane-content">        {favorites.length > 0 && (
+      <div className="pane-content">
+        {favorites.length > 0 && (
           <div className="favorites-section">
             <div className="favorites-header">收藏</div>
             {favorites.map(f => (
@@ -89,24 +158,40 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
             activePath={activeFilePath}
             onSelectFile={handleSelectFile}
             onToggleFolder={handleToggleFolder}
+            onContextMenu={handleContextMenu}
           />
         ) : (
-          <div
-            style={{
-              padding: 20,
-              textAlign: 'center',
-              color: 'var(--color-muted)',
-              fontSize: 13
-            }}
-          >
+          <div style={{ padding: 20, textAlign: 'center', color: 'var(--color-muted)', fontSize: 13 }}>
             通过菜单 → 打开文件夹 浏览文件
           </div>
         )}
       </div>
+
+      {/* Right-click context menu */}
+      {ctxMenu && (
+        <div className="file-context-menu"
+          style={{ position: 'fixed', left: ctxMenu.x, top: ctxMenu.y, zIndex: 200 }}>
+          {!ctxMenu.item.isDirectory && (
+            <button className="dropdown-item" onClick={() => ctxAction('open')}>打开</button>
+          )}
+          <button className="dropdown-item" onClick={() => ctxAction('newFile')}>
+            新建文件
+          </button>
+          <button className="dropdown-item" onClick={() => ctxAction('newFolder')}>
+            新建文件夹
+          </button>
+          <div className="context-menu-separator" />
+          <button className="dropdown-item" onClick={() => ctxAction('rename')}>重命名</button>
+          <button className="dropdown-item" onClick={() => ctxAction('delete')}
+            style={{ color: '#e5534b' }}>删除</button>
+          <div className="context-menu-separator" />
+          <button className="dropdown-item" onClick={() => ctxAction('copyPath')}>复制路径</button>
+          <button className="dropdown-item" onClick={() => ctxAction('reveal')}>在资源管理器中显示</button>
+        </div>
+      )}
     </div>
   )
 }
-
 
 function sortFiles(items: FileInfo[], mode: "name" | "date"): FileInfo[] {
   const sorted = [...items].sort((a, b) => {
@@ -114,18 +199,12 @@ function sortFiles(items: FileInfo[], mode: "name" | "date"): FileInfo[] {
     return a.name.localeCompare(b.name)
   })
   return sorted.map(f => f.children ? { ...f, children: sortFiles(f.children, mode) } : f)
-}function updateChildren(
-  items: FileInfo[],
-  targetPath: string,
-  children: FileInfo[]
-): FileInfo[] {
+}
+
+function updateChildren(items: FileInfo[], targetPath: string, children: FileInfo[]): FileInfo[] {
   return items.map((item) => {
-    if (item.path === targetPath) {
-      return { ...item, children }
-    }
-    if (item.children) {
-      return { ...item, children: updateChildren(item.children, targetPath, children) }
-    }
+    if (item.path === targetPath) return { ...item, children }
+    if (item.children) return { ...item, children: updateChildren(item.children, targetPath, children) }
     return item
   })
 }

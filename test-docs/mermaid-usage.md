@@ -1,7 +1,8 @@
 # Mermaid 图表用法大全
+
 # 单击 = 查看大图 | 双击 = 编辑源码 | Esc = 退出编辑
 
----
+***
 
 ## 1. 流程图
 
@@ -15,7 +16,7 @@ graph TD
     C --> F[结束]
 ```
 
----
+***
 
 ## 2. 时序图
 
@@ -30,7 +31,7 @@ sequenceDiagram
     F-->>U: 跳转主页
 ```
 
----
+***
 
 ## 3. 类图
 
@@ -49,7 +50,7 @@ classDiagram
     用户 <|-- 管理员
 ```
 
----
+***
 
 ## 4. 状态图
 
@@ -62,7 +63,7 @@ stateDiagram-v2
     已发布 --> [*]
 ```
 
----
+***
 
 ## 5. 甘特图
 
@@ -82,7 +83,7 @@ gantt
     上线部署      :c2, after c1, 3d
 ```
 
----
+***
 
 ## 6. 饼图
 
@@ -96,27 +97,27 @@ pie
     "其他" : 5
 ```
 
----
+***
 
 ## 7. Git 分支图
 
 ```mermaid
 gitGraph
     commit
-    branch 开发分支
-    checkout 开发分支
+    branch "开发分支"
+    checkout "开发分支"
     commit
-    branch 功能分支
-    checkout 功能分支
+    branch "功能分支"
+    checkout "功能分支"
     commit
-    checkout 开发分支
-    merge 功能分支
+    checkout "开发分支"
+    merge "功能分支"
     checkout main
-    merge 开发分支
+    merge "开发分支"
     commit tag: "v1.0"
 ```
 
----
+***
 
 ## 8. 思维导图
 
@@ -137,7 +138,7 @@ mindmap
       迷你地图
 ```
 
----
+***
 
 ## 9. 时间线
 
@@ -151,7 +152,7 @@ timeline
     2025 Q4 : 2.0 版本 : 协作编辑
 ```
 
----
+***
 
 ## 10. 用户旅程图
 
@@ -170,7 +171,7 @@ journey
       分享给同事: 5: 用户
 ```
 
----
+***
 
 ## 11. 象限图
 
@@ -189,61 +190,45 @@ quadrantChart
     自动保存: [0.9, 0.3]
 ```
 
----
+***
 
 ## 12. XY 图表
 
 ```mermaid
 xychart-beta
     title "月度活跃用户数"
-    x-axis [1月, 2月, 3月, 4月, 5月, 6月]
+    x-axis ["1月", "2月", "3月", "4月", "5月", "6月"]
     y-axis "用户数" 0 --> 10000
     bar [2000, 3500, 5000, 4800, 7200, 9000]
     line [2000, 3500, 5000, 4800, 7200, 9000]
 ```
 
----
+***
 
-## 13. 桑基图
-
-```mermaid
-sankey-beta
-    访问者, 首页, 1000
-    首页, 产品页, 600
-    首页, 关于页, 200
-    首页, 联系页, 200
-    产品页, 购物车, 400
-    产品页, 离开, 200
-    购物车, 结算, 300
-    购物车, 离开, 100
-    结算, 支付成功, 250
-    结算, 支付失败, 50
-```
-
----
+<br />
 
 ## 14. 需求图
 
 ```mermaid
 requirementDiagram
-    requirement 用户认证 {
-        id: REQ-001
-        text: 支持用户名密码登录
+    requirement "用户认证" {
+        id: "REQ-001"
+        text: "支持用户名密码登录"
         risk: low
     }
-    requirement 数据安全 {
-        id: REQ-002
-        text: 所有接口使用 HTTPS 加密
+    requirement "数据安全" {
+        id: "REQ-002"
+        text: "所有接口使用 HTTPS 加密"
         risk: high
     }
-    requirement 离线模式 {
-        id: REQ-003
-        text: 支持离线编辑并自动同步
+    requirement "离线模式" {
+        id: "REQ-003"
+        text: "支持离线编辑并自动同步"
         risk: medium
     }
 ```
 
----
+***
 
 ## 15. C4 架构图
 
@@ -257,7 +242,7 @@ C4Context
     Rel(编辑器, 仓库, "同步文件")
 ```
 
----
+***
 
 ## 16. 块图
 
@@ -273,6 +258,6 @@ block-beta
     end
 ```
 
----
+***
 
 > **操作提示**：单击图表 = 查看大图 | 双击图表 = 编辑源码 | 点击遮罩外部 = 关闭大图 | Esc = 退出编辑

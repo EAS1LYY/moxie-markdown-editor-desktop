@@ -1,61 +1,7 @@
-@tailwind base;
+ï»¿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
-/* =========================================
-   Math (KaTeX) & Mermaid rendering
-   ========================================= */
-
-/* Hide math source text ¡ª zero visual space, present in DOM */
-.math-source {
-  font-size: 0 !important;
-  line-height: 0 !important;
-  letter-spacing: 0 !important;
-  color: transparent !important;
-  pointer-events: none !important;
-  user-select: none !important;
-  display: inline !important;
-  overflow: hidden !important;
-}
-
-/* Math in edit mode ¡ª source visible with highlight */
-.math-editing {
-  background: rgba(255, 235, 59, 0.15);
-  border-radius: 3px;
-  padding: 0 2px;
-  outline: 1px dashed var(--color-muted, #888);
-}
-.math-editing::before { content: "LaTeX: "; font-size: 0.7em; color: var(--color-muted); }
-
-/* Inline KaTeX widget */
-.math-katex-inline { 
-  display: inline; 
-  vertical-align: middle; 
-  cursor: pointer;
-}
-.math-katex-inline:hover { opacity: 0.85; }
-.math-katex-inline .katex { font-size: 1.1em; color: inherit; }
-
-/* Display KaTeX widget ¡ª block-level div, renders with displayMode:true */
-.math-katex-display {
-  display: block !important;
-  left: auto !important;
-  right: 0 !important;
-  top: 100% !important;
-  width: 100% !important;
-  text-align: center;
-  margin: 0.8em 0;
-  padding: 0.3em 0;
-  overflow-x: auto;
-  cursor: pointer;
-}
-.math-katex-display:hover { opacity: 0.85; }
-.math-katex-display .katex { font-size: 1.2em; color: inherit; }
-
-/* Mermaid: hide the source code block */
-
-/* Mermaid rendered widget ¡ª full-width block */
 
 body {
   background-color: var(--bg-body);
@@ -111,6 +57,10 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 50%;
+}
+
+.katex-html{
+  display: none;
 }
 
 /* ==========================================
@@ -750,7 +700,7 @@ body {
 
 .milkdown p { margin-bottom: 1em; }
 
-/* Inline code ¡ª only target code that is NOT inside a pre */
+/* Inline code ï¿½ï¿½ only target code that is NOT inside a pre */
 .ProseMirror > p code,
 .ProseMirror > h1 code,
 .ProseMirror > h2 code,
@@ -847,7 +797,7 @@ pre.ProseMirror-selectednode {
   border-radius: 6px;
 }
 
-/* Selected table ¡ª no outline */
+/* Selected table ï¿½ï¿½ no outline */
 .milkdown-table-block.ProseMirror-selectednode,
 .milkdown-table-block .ProseMirror-selectednode,
 table.ProseMirror-selectednode {
@@ -931,7 +881,7 @@ blockquote.ProseMirror-selectednode {
 }
 
 /* ==========================================
-   12c. PrismJS Syntax Highlighting ¡ª Light Theme
+   12c. PrismJS Syntax Highlighting ï¿½ï¿½ Light Theme
    ========================================== */
 .milkdown pre code .token.comment,
 .milkdown pre code .token.prolog,
@@ -964,7 +914,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown pre code .token.variable { color: #e36209; }
 
 /* ==========================================
-   12d. PrismJS Syntax Highlighting ¡ª Dark
+   12d. PrismJS Syntax Highlighting ï¿½ï¿½ Dark
    ========================================== */
 :root[data-theme="dark"] .milkdown pre code .token.comment,
 :root[data-theme="dark"] .milkdown pre code .token.prolog,
@@ -997,7 +947,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="dark"] .milkdown pre code .token.variable { color: #ffa657; }
 
 /* ==========================================
-   12e. PrismJS Syntax Highlighting ¡ª Sepia
+   12e. PrismJS Syntax Highlighting ï¿½ï¿½ Sepia
    ========================================== */
 :root[data-theme="sepia"] .milkdown pre code .token.comment,
 :root[data-theme="sepia"] .milkdown pre code .token.prolog,
@@ -1030,7 +980,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="sepia"] .milkdown pre code .token.variable { color: #b86c14; }
 
 /* ==========================================
-   12f. PrismJS Syntax Highlighting ¡ª Nord
+   12f. PrismJS Syntax Highlighting ï¿½ï¿½ Nord
    ========================================== */
 :root[data-theme="nord"] .milkdown pre code .token.comment,
 :root[data-theme="nord"] .milkdown pre code .token.prolog,
@@ -1609,19 +1559,12 @@ blockquote.ProseMirror-selectednode {
    Math (KaTeX) & Mermaid rendering
    ========================================= */
 
-/* Inline math: hide source text ¡ª keeps layout for cursor tracking */
+/* Inline math: hide source text completely from layout */
 .math-source {
-  font-size: 0 !important;
-  line-height: 0 !important;
-  letter-spacing: 0 !important;
-  color: transparent !important;
-  pointer-events: none !important;
-  user-select: none !important;
-  display: inline !important;
-  overflow: hidden !important;
+  display: none !important;
 }
 
-/* Math in edit mode ¡ª source visible with highlight */
+/* Math in edit mode ï¿½ï¿½ source visible with highlight */
 .math-editing {
   background: rgba(255, 235, 59, 0.15);
   border-radius: 3px;
@@ -1661,9 +1604,9 @@ blockquote.ProseMirror-selectednode {
 /* Mermaid: hide the source code block */
 
 /* Mermaid rendered widget */
-/* === Milkdown codeBlockComponent ¡ª override to match old pre/code look === */
+/* === Milkdown codeBlockComponent ï¿½ï¿½ override to match old pre/code look === */
 
-/* Container ¡ª same as old pre */
+/* Container ï¿½ï¿½ same as old pre */
 .milkdown-code-block {
   background: #f6f8fa;
   border: 1px solid #d0d7de;
@@ -1798,7 +1741,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown-code-block .expand-icon {
   display: none !important;
 }
-/* CodeMirror ¡ª transparent, inherit */
+/* CodeMirror ï¿½ï¿½ transparent, inherit */
 .milkdown-code-block .cm-editor {
   background: transparent !important;
   font-family: inherit !important;
@@ -1828,7 +1771,7 @@ blockquote.ProseMirror-selectednode {
   background: rgba(0,122,204,0.2) !important;
 }
 
-/* Placeholder ¡ª match old pre/code */
+/* Placeholder ï¿½ï¿½ match old pre/code */
 /* CM6 syntax highlighting token colors */
 .milkdown-code-block .cm-editor .tok-comment { color: #6a737d; font-style: italic; }
 .milkdown-code-block .cm-editor .tok-keyword { color: #d73a49; }
@@ -1975,7 +1918,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown .milkdown-table-block .handle[draggable] {
   user-select: none !important;
 }
-/* Override crepe display:none on drag-preview ¡ª keep in layout for drag positioning */
+/* Override crepe display:none on drag-preview ï¿½ï¿½ keep in layout for drag positioning */
 .milkdown .milkdown-table-block .drag-preview[data-show='false'] {
   display: flex !important;
   visibility: hidden;
@@ -2005,18 +1948,16 @@ blockquote.ProseMirror-selectednode {
 
 
 
-/* Mermaid: aggressive containment to prevent layout shift */
+/* Mermaid: responsive preview with zoom controls */
 .mermaid-preview {
-  contain: layout style paint !important;
-  overflow: hidden !important;
   max-width: 100% !important;
-  min-width: 0 !important;
   box-sizing: border-box !important;
 }
-.mermaid-preview svg {
-  width: 100% !important;
+.mermaid-preview .mermaid-zoom-content svg {
   max-width: 100% !important;
   height: auto !important;
+  display: block !important;
+  transition: transform 0.15s ease !important;
 }
 .mermaid-error {
   contain: layout style !important;
@@ -2034,4 +1975,261 @@ body > [id^="dmermaid-"] {
   visibility: hidden !important;
   pointer-events: none !important;
   z-index: -1 !important;
+}
+
+
+/* =========================================
+   Sidebar drag resize handle
+   ========================================= */
+.sidebar-resize-handle {
+  width: 4px;
+  cursor: col-resize;
+  background: transparent;
+  transition: background 0.15s;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle.active {
+  background: #4a9eff;
+}
+
+/* =========================================
+   Welcome Page
+   ========================================= */
+.welcome-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-window);
+}
+.welcome-content {
+  text-align: center;
+  max-width: 480px;
+  padding: 40px;
+}
+.welcome-logo { margin-bottom: 16px; }
+.welcome-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+.welcome-subtitle {
+  font-size: 14px;
+  color: var(--color-muted);
+  margin-bottom: 32px;
+}
+.welcome-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.welcome-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-sidebar);
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.welcome-btn:hover { background: var(--bg-hover); }
+.welcome-btn.primary {
+  background: #4a9eff;
+  color: #fff;
+  border-color: #4a9eff;
+}
+.welcome-btn.primary:hover { background: #3a8eef; }
+.welcome-recent { margin-bottom: 24px; }
+.welcome-recent h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-bottom: 10px;
+  justify-content: center;
+}
+.welcome-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.welcome-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.welcome-recent-item:hover { background: var(--bg-hover); }
+.welcome-footer {
+  font-size: 12px;
+  color: var(--color-muted);
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* =========================================
+   Onboarding
+   ========================================= */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.onboarding-card {
+  width: 440px;
+  background: var(--bg-window);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+}
+
+/* =========================================
+   Command Palette
+   ========================================= */
+.command-palette-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 500;
+  display: flex;
+  justify-content: center;
+  padding-top: 15vh;
+}
+.command-palette {
+  width: 520px;
+  max-height: 360px;
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  align-self: flex-start;
+}
+.cp-input-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding: 4px 0;
+}
+.cp-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 15px;
+  padding: 10px 12px;
+  outline: none;
+}
+.cp-list {
+  overflow-y: auto;
+  max-height: 280px;
+  padding: 4px;
+}
+.cp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text);
+}
+.cp-item.active {
+  background: var(--bg-hover);
+}
+.cp-label { flex: 1; }
+.cp-shortcut {
+  font-size: 12px;
+  color: var(--color-muted);
+  background: var(--bg-body);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+.cp-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* =========================================
+   File tree context menu
+   ========================================= */
+.file-context-menu {
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  min-width: 160px;
+  padding: 4px;
+}
+.file-context-menu .dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.file-context-menu .dropdown-item:hover {
+  background: var(--bg-hover);
+}
+
+/* =========================================
+   Scroll past end
+   ========================================= */
+.editor-wrapper .ProseMirror {
+  padding-bottom: 40vh !important;
+}
+
+/* =========================================
+   Read-only mode
+   ========================================= */
+.editor-wrapper.read-only .ProseMirror {
+  cursor: default;
+}
+.editor-wrapper .read-only-badge {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--color-muted);
+  z-index: 5;
 }

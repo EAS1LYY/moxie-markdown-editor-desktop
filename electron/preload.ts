@@ -8,6 +8,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listDir: (path: string) => ipcRenderer.invoke('file:listDir', path),
   selectFolder: () => ipcRenderer.invoke('file:selectFolder'),
   newWindow: () => ipcRenderer.send('window:new'),
+
+  // File tree operations
+  renameFile: (oldPath: string, newName: string) =>
+    ipcRenderer.invoke('file:rename', oldPath, newName),
+  deleteFile: (path: string, isDir: boolean) =>
+    ipcRenderer.invoke('file:delete', path, isDir),
+  createFile: (dirPath: string, name: string) =>
+    ipcRenderer.invoke('file:createFile', dirPath, name),
+  createFolder: (parentPath: string, name: string) =>
+    ipcRenderer.invoke('file:createFolder', parentPath, name),
+  revealInExplorer: (path: string) =>
+    ipcRenderer.invoke('file:revealInExplorer', path),
+
   exportHtml: (bodyHtml: string, styles?: string) =>
     ipcRenderer.invoke('export:html', bodyHtml, styles),
   exportImage: () => ipcRenderer.invoke('export:image'),

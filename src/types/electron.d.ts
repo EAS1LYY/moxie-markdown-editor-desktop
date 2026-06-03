@@ -17,6 +17,11 @@ export interface ElectronAPI {
   listDir: (path: string) => Promise<FileInfo[]>
   selectFolder: () => Promise<string | null>
   newWindow: () => void
+  renameFile: (oldPath: string, newName: string) => Promise<string>
+  deleteFile: (path: string, isDir: boolean) => Promise<boolean>
+  createFile: (dirPath: string, name: string) => Promise<string>
+  createFolder: (parentPath: string, name: string) => Promise<string>
+  revealInExplorer: (path: string) => Promise<boolean>
   exportHtml: (bodyHtml: string, styles?: string) => Promise<string | null>
   exportImage: () => Promise<string | null>
   exportWord: (bodyHtml: string, styles?: string) => Promise<string | null>

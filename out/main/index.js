@@ -1,4 +1,26 @@
 "use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 const electron = require("electron");
 const path = require("path");
 const promises = require("fs/promises");
@@ -214,8 +236,7 @@ electron.ipcMain.handle("file:listDir", async (_event, dirPath) => {
       if (entry.isDirectory()) {
         try {
           const children = await promises.readdir(fullPath, { withFileTypes: true });
-          const hasSubDirs = children.some((c) => c.isDirectory() && !c.name.startsWith("."));
-          if (hasSubDirs || children.some((c) => c.isFile() && !c.name.startsWith("."))) {
+          if (children.some((c) => !c.name.startsWith("."))) {
             info.children = children.filter((c) => !c.name.startsWith(".")).map((c) => ({
               name: c.name,
               path: path.join(fullPath, c.name),
@@ -238,6 +259,34 @@ electron.ipcMain.handle("file:selectFolder", async () => {
   });
   if (result.canceled || result.filePaths.length === 0) return null;
   return result.filePaths[0];
+});
+electron.ipcMain.handle("file:rename", async (_event, oldPath, newName) => {
+  const newPath = path.join(path.dirname(oldPath), newName);
+  await promises.rename(oldPath, newPath);
+  return newPath;
+});
+electron.ipcMain.handle("file:delete", async (_event, targetPath, isDir) => {
+  if (isDir) {
+    const { rm } = await import("fs/promises");
+    await rm(targetPath, { recursive: true, force: true });
+  } else {
+    await promises.unlink(targetPath);
+  }
+  return true;
+});
+electron.ipcMain.handle("file:createFile", async (_event, dirPath, name) => {
+  const filePath = path.join(dirPath, name.endsWith(".md") ? name : name + ".md");
+  await promises.writeFile(filePath, "", "utf-8");
+  return filePath;
+});
+electron.ipcMain.handle("file:createFolder", async (_event, parentPath, name) => {
+  const folderPath = path.join(parentPath, name);
+  await promises.mkdir(folderPath, { recursive: true });
+  return folderPath;
+});
+electron.ipcMain.handle("file:revealInExplorer", async (_event, targetPath) => {
+  electron.shell.showItemInFolder(targetPath);
+  return true;
 });
 electron.ipcMain.on("window:minimize", (event) => electron.BrowserWindow.fromWebContents(event.sender)?.minimize());
 electron.ipcMain.on("window:maximize", (event) => {
@@ -297,11 +346,7 @@ electron.ipcMain.handle("export:word", async (_event, bodyHtml, styles) => {
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>
-@page { size: A4; margin: 2cm; }
-${css}
-</style>
+<style>@page { size: A4; margin: 2cm; } ${css}</style>
 </head>
 <body class="export-body">${bodyHtml}</body>
 </html>`;

@@ -1,7 +1,6 @@
 ﻿import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from 'electron'
-import { join } from 'path'
-import { readFile, writeFile, readdir, stat, mkdir } from 'fs/promises'
-import { createMenu } from './menu'
+import { join, dirname } from 'path'
+import { readFile, writeFile, readdir, rename, unlink, mkdir } from 'fs/promises'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -69,6 +68,8 @@ const DEFAULT_EXPORT_CSS = `
   .export-body del { color: #888; }
 `
 
+import { createMenu } from './menu'
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1100,
@@ -99,7 +100,6 @@ function createWindow(): void {
 
 // --------------- IPC Handlers ---------------
 
-// File: open dialog + read
 ipcMain.handle('file:open', async () => {
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -116,7 +116,6 @@ ipcMain.handle('file:open', async () => {
   return { path: filePath, content }
 })
 
-// File: save content (with path or show save dialog)
 ipcMain.handle('file:save', async (_event, filePath: string | null, content: string) => {
   if (!mainWindow) return null
   let targetPath = filePath
@@ -135,12 +134,10 @@ ipcMain.handle('file:save', async (_event, filePath: string | null, content: str
   return targetPath
 })
 
-// File: read file at path
 ipcMain.handle('file:read', async (_event, filePath: string) => {
   return await readFile(filePath, 'utf-8')
 })
 
-// File: list directory
 ipcMain.handle('file:listDir', async (_event, dirPath: string) => {
   const entries = await readdir(dirPath, { withFileTypes: true })
   const result = await Promise.all(
@@ -149,31 +146,21 @@ ipcMain.handle('file:listDir', async (_event, dirPath: string) => {
       .map(async entry => {
         const fullPath = join(dirPath, entry.name)
         const info: {
-          name: string
-          path: string
-          isDirectory: boolean
-          children?: unknown[]
+          name: string; path: string; isDirectory: boolean; children?: unknown[]
         } = {
-          name: entry.name,
-          path: fullPath,
-          isDirectory: entry.isDirectory()
+          name: entry.name, path: fullPath, isDirectory: entry.isDirectory()
         }
         if (entry.isDirectory()) {
           try {
             const children = await readdir(fullPath, { withFileTypes: true })
-            const hasSubDirs = children.some(c => c.isDirectory() && !c.name.startsWith('.'))
-            if (hasSubDirs || children.some(c => c.isFile() && !c.name.startsWith('.'))) {
+            if (children.some(c => !c.name.startsWith('.'))) {
               info.children = children
                 .filter(c => !c.name.startsWith('.'))
                 .map(c => ({
-                  name: c.name,
-                  path: join(fullPath, c.name),
-                  isDirectory: c.isDirectory()
+                  name: c.name, path: join(fullPath, c.name), isDirectory: c.isDirectory()
                 }))
             }
-          } catch {
-            // skip inaccessible directories
-          }
+          } catch { /* skip */ }
         }
         return info
       })
@@ -181,7 +168,6 @@ ipcMain.handle('file:listDir', async (_event, dirPath: string) => {
   return result
 })
 
-// File: select folder dialog
 ipcMain.handle('file:selectFolder', async () => {
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -192,13 +178,47 @@ ipcMain.handle('file:selectFolder', async () => {
   return result.filePaths[0]
 })
 
+// File tree operations
+ipcMain.handle('file:rename', async (_event, oldPath: string, newName: string) => {
+  const newPath = join(dirname(oldPath), newName)
+  await rename(oldPath, newPath)
+  return newPath
+})
+
+ipcMain.handle('file:delete', async (_event, targetPath: string, isDir: boolean) => {
+  if (isDir) {
+    const { rm } = await import('fs/promises')
+    await rm(targetPath, { recursive: true, force: true })
+  } else {
+    await unlink(targetPath)
+  }
+  return true
+})
+
+ipcMain.handle('file:createFile', async (_event, dirPath: string, name: string) => {
+  const filePath = join(dirPath, name.endsWith('.md') ? name : name + '.md')
+  await writeFile(filePath, '', 'utf-8')
+  return filePath
+})
+
+ipcMain.handle('file:createFolder', async (_event, parentPath: string, name: string) => {
+  const folderPath = join(parentPath, name)
+  await mkdir(folderPath, { recursive: true })
+  return folderPath
+})
+
+ipcMain.handle('file:revealInExplorer', async (_event, targetPath: string) => {
+  shell.showItemInFolder(targetPath)
+  return true
+})
+
 // Window controls
 ipcMain.on('window:minimize', (event) => BrowserWindow.fromWebContents(event.sender)?.minimize())
 ipcMain.on('window:maximize', (event) => { const win = BrowserWindow.fromWebContents(event.sender); if (win?.isMaximized()) { win.unmaximize() } else { win?.maximize() } })
 ipcMain.on('window:close', (event) => BrowserWindow.fromWebContents(event.sender)?.close())
 ipcMain.on('window:new', () => createWindow())
 
-// Export: HTML (accepts pre-rendered HTML body from editor + optional CSS)
+// Export handlers (unchanged)
 ipcMain.handle('export:html', async (_event, bodyHtml: string, styles?: string) => {
   if (!mainWindow) return null
   const css = styles || DEFAULT_EXPORT_CSS
@@ -213,36 +233,27 @@ ipcMain.handle('export:html', async (_event, bodyHtml: string, styles?: string) 
 <body class="export-body">${bodyHtml}</body>
 </html>`
   const result = await dialog.showSaveDialog(mainWindow, {
-    title: '导出 HTML',
-    filters: [{ name: 'HTML', extensions: ['html'] }]
+    title: '导出 HTML', filters: [{ name: 'HTML', extensions: ['html'] }]
   })
   if (result.canceled || !result.filePath) return null
   await writeFile(result.filePath, html, 'utf-8')
   return result.filePath
 })
 
-// Export: Image (capture editor area as PNG)
 ipcMain.handle('export:image', async () => {
   if (!mainWindow) return null
   try {
-    // Capture the editor area by sending a message to renderer to scroll to top
-    // and capture the visible viewport
     const image = await mainWindow.webContents.capturePage()
     const pngBuffer = image.toPNG()
     const result = await dialog.showSaveDialog(mainWindow, {
-      title: '导出图像',
-      filters: [{ name: 'PNG Image', extensions: ['png'] }]
+      title: '导出图像', filters: [{ name: 'PNG Image', extensions: ['png'] }]
     })
     if (result.canceled || !result.filePath) return null
     await writeFile(result.filePath, pngBuffer)
     return result.filePath
-  } catch (err) {
-    console.error('Image export failed:', err)
-    return null
-  }
+  } catch (err) { console.error('Image export failed:', err); return null }
 })
 
-// Export: Word (.doc via HTML)
 ipcMain.handle('export:word', async (_event, bodyHtml: string, styles?: string) => {
   if (!mainWindow) return null
   const css = styles || DEFAULT_EXPORT_CSS
@@ -252,43 +263,33 @@ ipcMain.handle('export:word', async (_event, bodyHtml: string, styles?: string) 
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>
-@page { size: A4; margin: 2cm; }
-${css}
-</style>
+<style>@page { size: A4; margin: 2cm; } ${css}</style>
 </head>
 <body class="export-body">${bodyHtml}</body>
 </html>`
   const result = await dialog.showSaveDialog(mainWindow, {
-    title: '导出 Word',
-    filters: [{ name: 'Word Document', extensions: ['doc'] }]
+    title: '导出 Word', filters: [{ name: 'Word Document', extensions: ['doc'] }]
   })
   if (result.canceled || !result.filePath) return null
   await writeFile(result.filePath, wordHtml, 'utf-8')
   return result.filePath
 })
 
-// Export: PDF (via print dialog)
 ipcMain.handle('export:pdf', async () => {
   if (!mainWindow) return null
-  // Trigger print in renderer
   mainWindow.webContents.send('trigger:print')
   return true
 })
 
-
-// Open external URL
 ipcMain.handle('open:external', async (_event, url: string) => {
   if (!url.startsWith('http://') && !url.startsWith('https://')) return false
   await shell.openExternal(url)
   return true
 })
-// --------------- App Lifecycle ---------------
 
+// --------------- App Lifecycle ---------------
 app.whenReady().then(() => {
   createWindow()
-
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

@@ -7,6 +7,12 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   listDir: (path) => electron.ipcRenderer.invoke("file:listDir", path),
   selectFolder: () => electron.ipcRenderer.invoke("file:selectFolder"),
   newWindow: () => electron.ipcRenderer.send("window:new"),
+  // File tree operations
+  renameFile: (oldPath, newName) => electron.ipcRenderer.invoke("file:rename", oldPath, newName),
+  deleteFile: (path, isDir) => electron.ipcRenderer.invoke("file:delete", path, isDir),
+  createFile: (dirPath, name) => electron.ipcRenderer.invoke("file:createFile", dirPath, name),
+  createFolder: (parentPath, name) => electron.ipcRenderer.invoke("file:createFolder", parentPath, name),
+  revealInExplorer: (path) => electron.ipcRenderer.invoke("file:revealInExplorer", path),
   exportHtml: (bodyHtml, styles) => electron.ipcRenderer.invoke("export:html", bodyHtml, styles),
   exportImage: () => electron.ipcRenderer.invoke("export:image"),
   exportWord: (bodyHtml, styles) => electron.ipcRenderer.invoke("export:word", bodyHtml, styles),
