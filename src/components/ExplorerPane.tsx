@@ -66,8 +66,8 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
   useEffect(() => {
     if (!ctxMenu) return
     const close = () => setCtxMenu(null)
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
+    document.addEventListener('click', close)
+    return () => document.removeEventListener('click', close)
   }, [ctxMenu])
 
   const ctxAction = async (action: string) => {
@@ -169,7 +169,7 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
 
       {/* Right-click context menu */}
       {ctxMenu && (
-        <div className="file-context-menu"
+        <div className="file-context-menu" onMouseDown={(e) => e.stopPropagation()}
           style={{ position: 'fixed', left: ctxMenu.x, top: ctxMenu.y, zIndex: 200 }}>
           {!ctxMenu.item.isDirectory && (
             <button className="dropdown-item" onClick={() => ctxAction('open')}>打开</button>

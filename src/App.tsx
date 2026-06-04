@@ -8,6 +8,8 @@ import ContextMenu from './components/ContextMenu'
 import TabBar from './components/TabBar'
 import GlobalSearch from './components/GlobalSearch'
 import ImageViewer from './components/ImageViewer'
+import WelcomePage from "./components/WelcomePage"
+import CommandPalette from "./components/CommandPalette"
 import { PromptDialog } from './components/PromptDialog'
 import { useEditorStore } from './store/editorStore'
 import { contextMenuBridge } from './editor-plugins/contextMenuBridge'
@@ -21,6 +23,9 @@ export default function App() {
   const showTableDialog = useEditorStore((s) => s.showTableDialog)
   const closeTableDialog = useEditorStore((s) => s.closeTableDialog)
   const sidebarVisible = useEditorStore((s) => s.sidebarVisible)
+  const activeFilePath = useEditorStore((s) => s.activeFilePath)
+  const rootFolderPath = useEditorStore((s) => s.rootFolderPath)
+  const tabs = useEditorStore((s) => s.tabs)
   const loadFileContent = useEditorStore((s) => s.loadFileContent)
 
   // Native menu event listeners
@@ -110,12 +115,13 @@ export default function App() {
       <TabBar />
       <div className="main-layout">
         {sidebarVisible && <Sidebar />}
-        <MarkdownEditor />
+        {activeFilePath || rootFolderPath || tabs.length > 0 ? <MarkdownEditor /> : <WelcomePage />}
       </div>
       {showSettings && <SettingsDialog />}
       {showTableDialog && <TableDialog onInsert={handleTableInsert} onClose={closeTableDialog} />}
       <ContextMenu />
       <PromptDialog />
+      <CommandPalette />
       <GlobalSearch />
       <ImageViewer />
     </div>

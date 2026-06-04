@@ -1453,6 +1453,7 @@ blockquote.ProseMirror-selectednode {
 }
 .tab-item.active { color: var(--color-text); background: var(--bg-window); }
 .tab-item:hover { background: var(--bg-hover); }
+.tab-item.drag-over { border-left: 2px solid #4a9eff; }
 .tab-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .tab-dirty { color: #ff5f56; margin-right: 2px; }
 .tab-close {
@@ -1460,6 +1461,38 @@ blockquote.ProseMirror-selectednode {
   font-size: 14px; padding: 0 2px; margin-left: 6px; line-height: 1;
 }
 .tab-close:hover { color: var(--color-text); }
+.tab-rename-input { background: var(--bg-window); color: var(--color-text); border: 1px solid #4a9eff; border-radius: 3px; font-size: 12px; padding: 2px 6px; width: 120px; outline: none; }
+
+/* =========================================
+   Confirm Dialog
+   ========================================= */
+.confirm-dialog-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+.confirm-dialog {
+  background: var(--bg-window);
+  border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 24px;
+  min-width: 320px; max-width: 420px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.confirm-dialog p {
+  margin: 0 0 20px 0; color: var(--color-text); font-size: 14px; line-height: 1.6;
+}
+.confirm-dialog-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.confirm-dialog-btn {
+  padding: 6px 18px; border-radius: 5px; border: 1px solid var(--border-color);
+  background: var(--bg-body); color: var(--color-text); cursor: pointer; font-size: 13px;
+}
+.confirm-dialog-btn:hover { background: var(--bg-hover); }
+.confirm-dialog-btn.primary {
+  background: #4a9eff; color: #fff; border-color: #4a9eff;
+}
+.confirm-dialog-btn.primary:hover { background: #3a8eef; }
 
 
 
@@ -2009,7 +2042,7 @@ body > [id^="dmermaid-"] {
   max-width: 480px;
   padding: 40px;
 }
-.welcome-logo { margin-bottom: 16px; }
+.welcome-logo { display: flex; justify-content: center; margin-bottom: 16px; }
 .welcome-title {
   font-size: 32px;
   font-weight: 700;
@@ -2080,6 +2113,12 @@ body > [id^="dmermaid-"] {
   white-space: nowrap;
 }
 .welcome-recent-item:hover { background: var(--bg-hover); }
+.welcome-toast {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+  background: #333; color: #fff; padding: 10px 20px; border-radius: 6px;
+  font-size: 13px; z-index: 1000; animation: toastFadeIn 0.3s ease;
+}
+@keyframes toastFadeIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 .welcome-footer {
   font-size: 12px;
   color: var(--color-muted);
@@ -2233,3 +2272,6 @@ body > [id^="dmermaid-"] {
   color: var(--color-muted);
   z-index: 5;
 }
+
+
+

@@ -75,7 +75,9 @@ function MilkdownEditorInner() {
       const editor = Editor.make()
         .config((ctx) => {
           ctx.set(rootCtx, root)
-          ctx.set(defaultValueCtx, '')
+          const storeState = useEditorStore.getState()
+          ctx.set(defaultValueCtx, storeState._pendingContent ?? '')
+          if (storeState._pendingContent) useEditorStore.setState({ _pendingContent: null })
           const lctx = ctx.get(listenerCtx)
           lctx.mounted(() => {
             const view = ctx.get(editorViewCtx)
@@ -312,3 +314,4 @@ function MilkdownEditorInner() {
     </div>
   )
 }
+

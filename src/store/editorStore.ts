@@ -190,6 +190,10 @@ function saveRecentFiles(files: RecentFile[]) {
   localStorage.setItem('md-editor-recent', JSON.stringify(files))
 }
 export function getRecentFiles(): RecentFile[] { return loadRecentFiles() }
+export function removeRecentFile(path: string) {
+  const files = loadRecentFiles().filter(f => f.path !== path)
+  saveRecentFiles(files)
+}
 export function addRecentFile(path: string, name: string) {
   const files = loadRecentFiles().filter(f => f.path !== path)
   files.unshift({ path, name })
@@ -254,7 +258,10 @@ export interface EditorStore {
   openTab: (path: string | null, name: string, content: string) => void
   closeTab: (index: number) => void
   setActiveTab: (index: number) => void
+  switchToTab: (index: number) => void
   updateTabContent: (index: number, content: string) => void
+  reorderTabs: (tabs: TabInfo[], activeIndex: number) => void
+  renameTab: (index: number, newPath: string, newName: string) => void
   updateTabDirty: (index: number, isDirty: boolean) => void
   setShowGlobalSearch: (show: boolean) => void
   setShowImageViewer: (url: string | null) => void
@@ -262,6 +269,7 @@ export interface EditorStore {
   shortcuts: ShortcutDef[]
   _suppressDirtyCount: number
   _suppressDirtySerial: number
+  _pendingContent: string | null
 
   setActiveFile: (path: string | null, name: string) => void
   loadFileContent: (path: string | null, name: string, content: string) => void
@@ -328,6 +336,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   shortcuts: loadShortcuts(),
   _suppressDirtyCount: 0,
   _suppressDirtySerial: 0,
+  _pendingContent: null,
 
   setActiveFile: (path, name) =>
     set({ activeFilePath: path, activeFileName: name, isDirty: false }),
@@ -344,6 +353,8 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     get().setMarkdown(content)
     // Add to recent files
     if (path) addRecentFile(path, name)
+    get().openTab(path, name, content)
+    set({ _pendingContent: content })
     setTimeout(() => {
       const current = get()._suppressDirtySerial
       if (current === serial) {
@@ -355,9 +366,19 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
 
   markDirty: () => {
     if (get()._suppressDirtyCount > 0) return
+    const s = get()
     set({ isDirty: true })
+    if (s.activeTabIndex >= 0) {
+      s.updateTabDirty(s.activeTabIndex, true)
+    }
   },
-  markClean: () => set({ isDirty: false }),
+  markClean: () => {
+    const s = get()
+    set({ isDirty: false })
+    if (s.activeTabIndex >= 0) {
+      s.updateTabDirty(s.activeTabIndex, false)
+    }
+  },
 
   setRootFolder: (path) => set({ rootFolderPath: path }),
   setShowSettings: (show) => set({ showSettings: show }),
@@ -389,10 +410,64 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   isFavorite: (path) => get().favorites.includes(path),
   setFileSort: (sort) => { set({ fileSort: sort }); saveFileSort(sort) },
   openTab: (path, name, content) => set(s => { const existing = s.tabs.findIndex(t => t.path === path && path !== null); if (existing >= 0) return { activeTabIndex: existing }; const tabs = [...s.tabs, { path, name, content, isDirty: false }]; return { tabs, activeTabIndex: tabs.length - 1 } }),
-  closeTab: (index) => set(s => { const tabs = s.tabs.filter((_: any, i: number) => i !== index); let ai = s.activeTabIndex; if (index < ai || ai >= tabs.length) ai = Math.max(0, ai - 1); if (tabs.length === 0) ai = -1; return { tabs, activeTabIndex: ai } }),
+  closeTab: (index) => {
+    const s = get()
+    if (index < 0 || index >= s.tabs.length) return
+    // Save current tab content if closing the active tab
+    if (index === s.activeTabIndex) {
+      const md = s.getMarkdown()
+      s.updateTabContent(index, md)
+      s.updateTabDirty(index, s.isDirty)
+    }
+    // Remove tab and compute new active index
+    const tabs = s.tabs.filter((_: any, i: number) => i !== index)
+    let ai = s.activeTabIndex
+    if (index < ai || ai >= tabs.length) ai = Math.max(0, ai - 1)
+    if (tabs.length === 0) {
+      ai = -1
+      set({ tabs, activeTabIndex: -1, activeFilePath: null, activeFileName: '', isDirty: false })
+      s.setMarkdown('')
+      return
+    }
+    // Load new active tab if changed
+    if (ai !== s.activeTabIndex) {
+      const tab = tabs[ai]
+      set({
+        tabs, activeTabIndex: ai,
+        activeFilePath: tab.path, activeFileName: tab.name, isDirty: tab.isDirty,
+      })
+      s.setMarkdown(tab.content)
+    } else {
+      set({ tabs })
+    }
+  },
+  switchToTab: (index) => {
+    const s = get()
+    if (index < 0 || index >= s.tabs.length) return
+    // Save current tab content and dirty state
+    if (s.activeTabIndex >= 0 && s.activeTabIndex < s.tabs.length) {
+      const md = s.getMarkdown()
+      s.updateTabContent(s.activeTabIndex, md)
+      s.updateTabDirty(s.activeTabIndex, s.isDirty)
+    }
+    // Load new tab
+    const tab = s.tabs[index]
+    set({
+      activeTabIndex: index,
+      activeFilePath: tab.path,
+      activeFileName: tab.name,
+      isDirty: tab.isDirty,
+    })
+    s.setMarkdown(tab.content)
+  },
   setActiveTab: (index) => set({ activeTabIndex: index }),
   updateTabContent: (index, content) => set(s => { const tabs = s.tabs.map((t, i) => i === index ? { ...t, content } : t); return { tabs } }),
   updateTabDirty: (index, isDirty) => set(s => { const tabs = s.tabs.map((t, i) => i === index ? { ...t, isDirty } : t); return { tabs } }),
+  reorderTabs: (tabs, activeIndex) => set({ tabs, activeTabIndex: activeIndex }),
+  renameTab: (index, newPath, newName) => set(s => {
+    const tabs = s.tabs.map((t, i) => i === index ? { ...t, path: newPath, name: newName } : t)
+    return { tabs, activeFilePath: newPath, activeFileName: newName }
+  }),
   setShowGlobalSearch: (show) => set({ showGlobalSearch: show }),
   setShowImageViewer: (url) => set({ showImageViewer: url }),
     setImageSaveMode: (mode) => {
@@ -425,7 +500,12 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     const savedPath = await api.saveFile(activeFilePath, content)
     if (savedPath) {
       const name = savedPath.split(/[/\\]/).pop() || '未命名'
+      const s2 = get()
       set({ activeFilePath: savedPath, activeFileName: name, isDirty: false })
+      if (s2.activeTabIndex >= 0) {
+        s2.updateTabContent(s2.activeTabIndex, content)
+        s2.updateTabDirty(s2.activeTabIndex, false)
+      }
       addRecentFile(savedPath, name)
     }
   },
@@ -437,7 +517,12 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     const savedPath = await api.saveFile(null, content)
     if (savedPath) {
       const name = savedPath.split(/[/\\]/).pop() || '未命名'
+      const s2 = get()
       set({ activeFilePath: savedPath, activeFileName: name, isDirty: false })
+      if (s2.activeTabIndex >= 0) {
+        s2.updateTabContent(s2.activeTabIndex, content)
+        s2.updateTabDirty(s2.activeTabIndex, false)
+      }
       addRecentFile(savedPath, name)
     }
   },
@@ -453,6 +538,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       _suppressDirtySerial: serial
     })
     get().setMarkdown('')
+    get().openTab(null, '未命名', '')
     setTimeout(() => {
       if (get()._suppressDirtySerial === serial) {
         const cnt = get()._suppressDirtyCount - 1
@@ -504,3 +590,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     saveShortcuts(reset)
   }
 }))
+
+
+
+
+
+
+

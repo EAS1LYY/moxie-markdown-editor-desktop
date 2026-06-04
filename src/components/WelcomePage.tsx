@@ -1,4 +1,5 @@
-﻿import { useEditorStore, getRecentFiles } from "../store/editorStore"
+﻿import { useState } from "react"
+import { useEditorStore, getRecentFiles, removeRecentFile } from "../store/editorStore"
 import { FileText, FolderOpen, Clock, BookOpen, Plus } from "lucide-react"
 
 export default function WelcomePage() {
@@ -8,11 +9,24 @@ export default function WelcomePage() {
   const openFolder = useEditorStore((s) => s.openFolder)
   const loadFileContent = useEditorStore((s) => s.loadFileContent)
 
+  const [toast, setToast] = useState<string | null>(null)
+
   const openRecent = async (path: string, name: string) => {
     try {
       const content = await window.electronAPI!.readFile(path)
-      loadFileContent(path, name, content)
-    } catch {}
+      useEditorStore.setState({
+        activeFilePath: path,
+        activeFileName: name,
+        _pendingContent: content,
+        isDirty: false,
+        sourceView: false,
+      })
+      useEditorStore.getState().openTab(path, name, content)
+    } catch {
+      removeRecentFile(path)
+      setToast(`文件不存在，已从列表中移除：${name}`)
+      setTimeout(() => setToast(null), 3000)
+    }
   }
 
   return (
@@ -57,6 +71,8 @@ export default function WelcomePage() {
           <span>拖拽 .md 文件快速打开</span>
         </div>
       </div>
+      {toast && <div className="welcome-toast">{toast}</div>}
     </div>
   )
 }
+
