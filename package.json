@@ -1,41 +1,92 @@
-{
-    "name": "markdown-editor",
-    "version": "1.0.0",
-    "description": "墨写 - 所见即所得 Markdown 编辑器",
-    "main": "./out/main/index.js",
-    "scripts": {
-        "dev": "electron-vite dev",
-        "docs": "npx serve test-docs/墨写文档 -p 3000",
-        "build": "electron-vite build",
-        "preview": "electron-vite preview",
-        "pack": "electron-vite build && electron-builder --dir",
-        "dist": "electron-vite build && electron-builder"
+﻿{
+  "name": "markdown-editor",
+  "version": "1.0.0",
+  "description": "澧ㄥ啓 - 浼橀泤鐨勬墍瑙佸嵆鎵€寰?Markdown 缂栬緫鍣?,
+  "main": "./out/main/index.js",
+  "author": "澧ㄥ啓",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "docs": "npx serve test-docs/澧ㄥ啓鏂囨。 -p 3000",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "pack": "electron-vite build && electron-builder --dir",
+    "dist": "electron-vite build && electron-builder"
+  },
+  "dependencies": {
+    "@milkdown/kit": "^7.21.1",
+    "@milkdown/react": "^7.21.1",
+    "@types/prismjs": "^1.26.6",
+    "@xz-summer/milkdown-mermaid": "^0.1.2",
+    "electron-updater": "^6.8.3",
+    "katex": "^0.17.0",
+    "lucide-react": "^1.17.0",
+    "mermaid": "^11.15.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.5.0",
+    "electron": "^42.3.0",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^5.0.0",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^6.0.3"
+  },
+  "build": {
+    "appId": "com.moxie.markdown-editor",
+    "productName": "澧ㄥ啓",
+    "directories": {
+      "output": "release"
     },
-    "author": "",
-    "license": "MIT",
-    "dependencies": {
-        "@milkdown/kit": "^7.21.1",
-        "@milkdown/react": "^7.21.1",
-        "@types/prismjs": "^1.26.6",
-        "@xz-summer/milkdown-mermaid": "^0.1.2",
-        "katex": "^0.17.0",
-        "lucide-react": "^1.17.0",
-        "mermaid": "^11.15.0",
-        "prismjs": "^1.30.0",
-        "react": "^19.2.6",
-        "react-dom": "^19.2.6",
-        "zustand": "^5.0.14"
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "fileAssociations": [
+        {
+          "ext": "md",
+          "name": "Markdown",
+          "description": "Markdown 鏂囦欢"
+        },
+        {
+          "ext": "markdown",
+          "name": "Markdown",
+          "description": "Markdown 鏂囦欢"
+        }
+      ]
     },
-    "devDependencies": {
-        "@types/react": "^19.2.15",
-        "@types/react-dom": "^19.2.3",
-        "@vitejs/plugin-react": "^4.7.0",
-        "autoprefixer": "^10.5.0",
-        "electron": "^42.3.0",
-        "electron-builder": "^26.8.1",
-        "electron-vite": "^5.0.0",
-        "postcss": "^8.5.15",
-        "tailwindcss": "^3.4.19",
-        "typescript": "^6.0.3"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "installerHeaderIcon": "resources/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "澧ㄥ啓",
+      "uninstallDisplayName": "澧ㄥ啓 Markdown 缂栬緫鍣?,
+      "license": "LICENSE.txt",
+      "installerSidebar": "resources/sidebar.bmp",
+      "uninstallerSidebar": "resources/sidebar.bmp"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "http://moxie.qiaoxijie.cn/updates"
     }
+  }
 }
+

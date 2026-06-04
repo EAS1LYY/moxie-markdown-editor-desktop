@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+﻿import { useState, useEffect, useCallback } from 'react'
 
 interface HeadingItem {
   id: string
@@ -17,7 +17,7 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
 
   const scanHeadings = useCallback(() => {
     const editor = document.querySelector('.milkdown .ProseMirror, .editor-wrapper .ProseMirror')
-    if (!editor) return
+    if (!editor) { setHeadings([]); return }
     const hs = editor.querySelectorAll('h1, h2, h3, h4, h5, h6')
     const items: HeadingItem[] = []
     hs.forEach((h, idx) => {

@@ -1,4 +1,5 @@
 ﻿import { useState } from "react"
+import { APP_CONFIG } from "../config"
 import { useEditorStore, getRecentFiles, removeRecentFile } from "../store/editorStore"
 import { FileText, FolderOpen, Clock, BookOpen, Plus } from "lucide-react"
 
@@ -33,10 +34,10 @@ export default function WelcomePage() {
     <div className="welcome-page">
       <div className="welcome-content">
         <div className="welcome-logo">
-          <img src="/resources/icon.png" alt="墨写" style={{ width: 80, height: 80, borderRadius: 18 }} />
+          <img src="./icon.png" alt={APP_CONFIG.name} style={{ width: 80, height: 80, borderRadius: 18 }} />
         </div>
-        <h1 className="welcome-title">墨写</h1>
-        <p className="welcome-subtitle">优雅的所见即所得 Markdown 编辑器</p>
+        <h1 className="welcome-title">{APP_CONFIG.name}</h1>
+        <p className="welcome-subtitle">{APP_CONFIG.description}</p>
 
         <div className="welcome-actions">
           <button className="welcome-btn primary" onClick={newFile}>
@@ -75,4 +76,7 @@ export default function WelcomePage() {
     </div>
   )
 }
+
+
+
 

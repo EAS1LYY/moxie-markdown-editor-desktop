@@ -58,4 +58,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setSpellCheck: (enabled: boolean) =>
     ipcRenderer.send('spell:set', enabled),
   openExternal: (url: string) => ipcRenderer.invoke('open:external', url),
+  setCrashUid: (uid: string) => ipcRenderer.invoke('crash:setUid', uid),
 })

@@ -40,6 +40,7 @@ export interface ElectronAPI {
   getImageFolder: () => Promise<string | null>
   setSpellCheck: (enabled: boolean) => void
   openExternal: (url: string) => Promise<boolean>
+  setCrashUid: (uid: string) => Promise<boolean>
 }
 
 declare global {

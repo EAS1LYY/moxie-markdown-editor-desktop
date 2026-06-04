@@ -1,4 +1,8 @@
-﻿import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from 'electron'
+﻿import { app, BrowserWindow, ipcMain, dialog, Menu, shell, crashReporter } from 'electron'
+import { join, dirname } from 'path'
+import { readFile, writeFile, readdir, rename, unlink, mkdir, rm } from 'fs/promises'
+import { autoUpdater } from 'electron-updater'
+import { APP_NAME, APP_VERSION, APP_COMPANY, STATS_URL } from './config'
 import { join, dirname } from 'path'
 import { readFile, writeFile, readdir, rename, unlink, mkdir } from 'fs/promises'
 
@@ -97,6 +101,102 @@ function createWindow(): void {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 }
+
+// --------------- Crash Reporter ---------------
+// UID 文件（主进程和渲染进程共享，用于崩溃上报）
+const uidFile = join(app.getPath('userData'), 'uid.txt')
+let _crashUid = ''
+
+function getCrashUid(): string {
+  if (_crashUid) return _crashUid
+  try {
+    // 同步读取（启动阶段）
+    const fs = require('fs')
+    if (fs.existsSync(uidFile)) {
+      _crashUid = fs.readFileSync(uidFile, 'utf-8').trim()
+    }
+  } catch {}
+  return _crashUid
+}
+
+async function sendCrashReport(type: string, extra: Record<string, unknown> = {}) {
+  const uid = getCrashUid() || 'crash-' + Date.now()
+  try {
+    await fetch(STATS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid, type,
+        version: APP_VERSION,
+        platform: process.platform,
+        ...extra
+      })
+    })
+  } catch {}
+}
+
+// 启动崩溃记录器
+crashReporter.start({
+  productName: APP_NAME,
+  companyName: APP_COMPANY,
+  submitURL: STATS_URL,
+  uploadToServer: false
+})
+
+// 启动时检查上次是否有崩溃
+async function checkPreviousCrashes() {
+  try {
+    const crashesDir = crashReporter.getCrashesDirectory()
+    const files = await readdir(crashesDir).catch(() => [] as string[])
+    const dumps = files.filter(f => f.endsWith('.dmp'))
+    if (dumps.length > 0) {
+      await sendCrashReport('crash_native', { count: dumps.length, files: dumps.slice(0, 5) })
+      // 清理旧 dump
+      for (const f of dumps) {
+        await unlink(join(crashesDir, f)).catch(() => {})
+      }
+    }
+  } catch {}
+}
+
+// IPC：渲染进程启动后同步 uid
+ipcMain.handle('crash:setUid', async (_event, uid: string) => {
+  _crashUid = uid
+  try {
+    await writeFile(uidFile, uid, 'utf-8')
+  } catch {}
+  return true
+})
+
+// --------------- Auto Updater ---------------
+autoUpdater.autoDownload = false
+autoUpdater.autoInstallOnAppQuit = true
+
+autoUpdater.on('update-available', () => {
+  dialog.showMessageBox({
+    type: 'info',
+    title: '发现新版本',
+    message: '发现新版本，是否立即下载更新？',
+    buttons: ['立即更新', '稍后提醒']
+  }).then(({ response }) => {
+    if (response === 0) {
+      autoUpdater.downloadUpdate()
+    }
+  })
+})
+
+autoUpdater.on('update-downloaded', () => {
+  dialog.showMessageBox({
+    type: 'info',
+    title: '更新已下载',
+    message: '更新已下载完成，重启应用以完成更新。',
+    buttons: ['立即重启', '稍后']
+  }).then(({ response }) => {
+    if (response === 0) {
+      autoUpdater.quitAndInstall()
+    }
+  })
+})
 
 // --------------- IPC Handlers ---------------
 
@@ -290,11 +390,30 @@ ipcMain.handle('open:external', async (_event, url: string) => {
 // --------------- App Lifecycle ---------------
 app.whenReady().then(() => {
   createWindow()
+  // 检查更新（生产环境）
+  if (process.env.NODE_ENV !== 'development' && !process.env['ELECTRON_RENDERER_URL']) {
+    autoUpdater.checkForUpdates().catch(() => { /* 静默 */ })
+  }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
+// 未捕获异常 — 静默上报
+// 主进程未捕获异常
+process.on('uncaughtException', (err) => {
+  sendCrashReport('crash_js', { message: err.message, stack: (err.stack || '').substring(0, 800) })
+})
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
+
+
+
+
+
+
+
+
+

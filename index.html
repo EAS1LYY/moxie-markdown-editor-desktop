@@ -3,12 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:;">
-    <link rel="icon" type="image/png" href="/resources/icon.png">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://moxie.qiaoxijie.cn https://moxie.qiaoxijie.cn; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:;">
+    <link rel="icon" type="image/png" href="./icon.png">
     <title>墨写</title>
+    <style>body { margin: 0; overflow: hidden; }</style>
 </head>
 <body>
-    <div id="root"></div>
+    <div id="root">
+    <div id="app-loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,sans-serif;background:#ebebeb;color:#888;">
+      <img src="./icon.png" style="width:64px;height:64px;border-radius:14px;margin-bottom:16px;opacity:0.6;" alt="" />
+      <div style="font-size:20px;font-weight:600;margin-bottom:8px;color:#555;">墨写</div>
+      <div style="font-size:13px;">正在加载...</div>
+    </div>
+  </div>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
+
+
+
+

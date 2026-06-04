@@ -1,50 +1,63 @@
 ﻿# Mermaid 图表
 
-墨写集成 Mermaid 图表引擎，支持将文本描述渲染为专业图表。
+墨写内置 **Mermaid** 图表渲染引擎，支持在 Markdown 中直接编写和预览多种图表。
 
-## 语法
+## 使用方式
 
-在 Markdown 中创建 `mermaid` 代码块：
+在代码块中指定语言为 `mermaid`：
 
 ````markdown
 ```mermaid
 graph TD
-  A[开始] --> B[处理]
-  B --> C[结束]
+    A[开始] --> B{判断}
+    B -->|是| C[执行]
+    B -->|否| D[跳过]
 ```
 ````
 
 ## 支持的图表类型
 
-| 类型 | 关键词 | 用途 |
-|------|--------|------|
-| 流程图 | `graph TD` / `flowchart` | 流程与逻辑 |
-| 时序图 | `sequenceDiagram` | 对象间交互 |
-| 类图 | `classDiagram` | UML 类关系 |
-| 状态图 | `stateDiagram-v2` | 状态机 |
-| 甘特图 | `gantt` | 项目进度 |
+| 类型 | 语法 | 说明 |
+|------|------|------|
+| 流程图 | `graph TD` | 流程图/决策树 |
+| 时序图 | `sequenceDiagram` | 参与者交互时序 |
+| 类图 | `classDiagram` | 类和接口关系 |
+| 状态图 | `stateDiagram-v2` | 状态机流转 |
+| 甘特图 | `gantt` | 项目时间线 |
 | 饼图 | `pie` | 数据占比 |
-| ER 图 | `erDiagram` | 实体关系 |
-| 用户旅程 | `journey` | 用户体验流程 |
-| Git 图 | `gitGraph` | 分支流程 |
+| ER 图 | `erDiagram` | 实体关系图 |
+| 用户旅程图 | `journey` | 用户行为路径 |
+| Git 分支图 | `gitGraph` | Git 分支可视化 |
+| XY 图表 | `xychart-beta` | 柱状图+折线图 |
+| 桑基图 | `sankey-beta` | 流量/能量流向 |
+| 需求图 | `requirementDiagram` | 需求关联关系 |
+
+## 图表缩放
+
+渲染后的图表支持**缩放控制**：
+
+- `＋` 放大图表
+- `−` 缩小图表
+- `1:1` 恢复原始大小
+
+超宽图表可以在容器内横向滚动。
 
 ## 编辑图表
 
-| 操作 | 方式 |
-|------|------|
-| 进入编辑 | 双击渲染后的图表 |
-| 退出编辑 | 点击图表外区域 或 按 `Esc` |
-| 编辑内容 | 直接修改 Mermaid 源码 |
+双击图表区域可编辑 Mermaid 源码，编辑完成后自动重新渲染。
 
-编辑模式下图表切换为源码，修改完成后退出编辑即重新渲染。
+## 中文语法注意事项
 
-## 注意事项
+节点标签中的中文文字直接写在 `[ ]` 或 `( )` 内即可。但节点 ID/分支名等标识符仅支持英文字母、数字、下划线和连字符。
 
-- 语法非常严格，建议在 [Mermaid Live Editor](https://mermaid.live/) 中在线验证
-- 避免使用 `style`、`linkStyle`、`click` 等保留词作为节点 ID
-- 节点 ID 中不要使用特殊字符
-- 首次加载稍慢（动态加载 Mermaid 库），后续即时渲染
+例如 Git 分支图中，分支名需用英文：
 
-## 相关文档
-
-- [常见问题](faq.md)
+```mermaid
+gitGraph
+    commit
+    branch dev
+    checkout dev
+    commit
+    checkout main
+    merge dev
+```

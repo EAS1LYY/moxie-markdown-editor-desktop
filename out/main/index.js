@@ -22,6 +22,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 const electron = require("electron");
+const electronUpdater = require("electron-updater");
 const path = require("path");
 const promises = require("fs/promises");
 function createMenu(mainWindow2) {
@@ -188,6 +189,38 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
   }
 }
+electron.crashReporter.start({
+  productName: "墨写",
+  companyName: "墨写",
+  submitURL: "https://moxie.qiaoxijie.cn/stats-api.php",
+  uploadToServer: false
+});
+electronUpdater.autoUpdater.autoDownload = false;
+electronUpdater.autoUpdater.autoInstallOnAppQuit = true;
+electronUpdater.autoUpdater.on("update-available", () => {
+  electron.dialog.showMessageBox({
+    type: "info",
+    title: "发现新版本",
+    message: "发现新版本，是否立即下载更新？",
+    buttons: ["立即更新", "稍后提醒"]
+  }).then(({ response }) => {
+    if (response === 0) {
+      electronUpdater.autoUpdater.downloadUpdate();
+    }
+  });
+});
+electronUpdater.autoUpdater.on("update-downloaded", () => {
+  electron.dialog.showMessageBox({
+    type: "info",
+    title: "更新已下载",
+    message: "更新已下载完成，重启应用以完成更新。",
+    buttons: ["立即重启", "稍后"]
+  }).then(({ response }) => {
+    if (response === 0) {
+      electronUpdater.autoUpdater.quitAndInstall();
+    }
+  });
+});
 electron.ipcMain.handle("file:open", async () => {
   if (!mainWindow) return null;
   const result = await electron.dialog.showOpenDialog(mainWindow, {
@@ -370,8 +403,21 @@ electron.ipcMain.handle("open:external", async (_event, url) => {
 });
 electron.app.whenReady().then(() => {
   createWindow();
+  if (process.env.NODE_ENV !== "development" && !process.env["ELECTRON_RENDERER_URL"]) {
+    electronUpdater.autoUpdater.checkForUpdates().catch(() => {
+    });
+  }
   electron.app.on("activate", () => {
     if (electron.BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+process.on("uncaughtException", (err) => {
+  const payload = { uid: "crash-" + Date.now(), type: "crash", message: err.message, stack: err.stack?.substring(0, 500) };
+  fetch("https://moxie.qiaoxijie.cn/stats-api.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {
   });
 });
 electron.app.on("window-all-closed", () => {

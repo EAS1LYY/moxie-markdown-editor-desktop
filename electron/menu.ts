@@ -7,7 +7,7 @@ export function createMenu(mainWindow: BrowserWindow): Menu {
     ...(isMac
       ? [
           {
-            label: '墨写',
+            label: APP_NAME,
             submenu: [
               { role: 'about' as const },
               { type: 'separator' as const },
@@ -67,7 +67,7 @@ export function createMenu(mainWindow: BrowserWindow): Menu {
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '关于 墨写',
+              title: '关于 ' + APP_NAME,
               message: '所见即所得 Markdown 编辑器',
               detail: '基于 Electron + React + Milkdown 构建'
             })
@@ -79,3 +79,4 @@ export function createMenu(mainWindow: BrowserWindow): Menu {
 
   return Menu.buildFromTemplate(template)
 }
+

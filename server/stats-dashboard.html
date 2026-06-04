@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>墨写 - 使用统计仪表盘</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #333; padding: 24px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .card-label { font-size: 12px; color: #999; margin-bottom: 6px; }
+  .card-value { font-size: 28px; font-weight: 700; color: #1a1a1a; }
+  .card-value.danger { color: #e74c3c; }
+  .panel { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .panel h2 { font-size: 16px; margin-bottom: 14px; color: #555; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+  th { color: #999; font-weight: 500; font-size: 12px; }
+  .bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .bar { height: 22px; border-radius: 4px; min-width: 2px; transition: width .3s; }
+  .bar.crash { background: #e74c3c; }
+  .bar.version { background: #3498db; }
+  .bar.platform { background: #2ecc71; }
+  .bar-label { font-size: 12px; color: #666; white-space: nowrap; }
+  .bar-count { font-size: 12px; color: #999; margin-left: auto; }
+  .error-msg { font-size: 12px; color: #e74c3c; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .loading { text-align: center; color: #999; padding: 40px; }
+  .error { text-align: center; color: #e74c3c; padding: 40px; }
+  .refresh { font-size: 12px; color: #999; float: right; cursor: pointer; background: none; border: 1px solid #ddd; padding: 4px 12px; border-radius: 4px; }
+  .refresh:hover { background: #f5f5f5; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>墨写 使用统计</h1>
+<div class="subtitle" id="timeRange">加载中...</div>
+<button class="refresh" onclick="loadData()">刷新</button>
+
+<div class="cards" id="cards"></div>
+
+<div class="two-col">
+  <div class="panel" id="versionPanel"><h2>版本分布</h2><div id="versionChart"></div></div>
+  <div class="panel" id="platformPanel"><h2>平台分布</h2><div id="platformChart"></div></div>
+</div>
+
+<div class="panel" id="crashPanel">
+  <h2>崩溃统计</h2>
+  <div id="crashChart"></div>
+</div>
+
+<div class="panel">
+  <h2>最近崩溃</h2>
+  <table>
+    <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>错误信息</th></tr></thead>
+    <tbody id="crashTable"></tbody>
+  </table>
+</div>
+
+<script>
+const API = location.hostname === 'localhost'
+  ? 'http://moxie.qiaoxijie.cn/stats-aggregate.php'
+  : 'stats-aggregate.php';
+
+const TYPE_LABELS = {
+  crash_browser: '浏览器错误',
+  crash_promise: 'Promise 异常',
+  crash_render: '渲染崩溃',
+  crash_native: '原生崩溃',
+  crash_js: '主进程异常',
+};
+
+async function loadData() {
+  document.getElementById('cards').innerHTML = '<div class="loading">加载中...</div>';
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
+    if (data.error) { showError(data.error); return; }
+    render(data);
+  } catch (e) {
+    showError('无法连接统计服务器: ' + e.message);
+  }
+}
+
+function showError(msg) {
+  document.getElementById('cards').innerHTML = '<div class="error">⚠ ' + msg + '</div>';
+}
+
+function render(d) {
+  // 时间范围
+  document.getElementById('timeRange').textContent =
+    (d.first_seen || '?') + ' ~ ' + (d.last_seen || '?') + ' | 每 30 秒自动刷新';
+
+  // 卡片
+  document.getElementById('cards').innerHTML = [
+    { label: '用户数', value: d.user_count },
+    { label: '总启动次数', value: d.total_launches },
+    { label: '总会话数', value: d.total_sessions },
+    { label: '总使用时长', value: formatDuration(d.total_duration) },
+    { label: '总请求数', value: d.total_pings },
+    { label: '总崩溃次数', value: d.total_crashes, cls: 'danger' },
+  ].map(c => '<div class="card"><div class="card-label">' + c.label +
+    '</div><div class="card-value' + (c.cls ? ' ' + c.cls : '') + '">' + c.value + '</div></div>').join('');
+
+  // 版本分布
+  document.getElementById('versionChart').innerHTML = renderBars(d.versions, 'version');
+  document.getElementById('platformChart').innerHTML = renderBars(d.platforms, 'platform');
+  document.getElementById('crashChart').innerHTML = renderBars(d.crashes, 'crash');
+
+  // 崩溃表格
+  document.getElementById('crashTable').innerHTML = (d.recent_crashes || []).map(c =>
+    '<tr><td>' + c.ts + '</td><td>' + (c.uid || '?') +
+    '</td><td>' + (TYPE_LABELS[c.type] || c.type) + '</td><td class="error-msg" title="' +
+    escapeHtml(c.message || '') + '">' + escapeHtml((c.message || '').substring(0, 80)) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" style="color:#999;text-align:center;">暂无崩溃记录</td></tr>';
+}
+
+function renderBars(obj, cls) {
+  if (!obj || Object.keys(obj).length === 0) return '<div style="color:#999;font-size:13px;">暂无数据</div>';
+  const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  const max = entries[0][1];
+  return entries.map(([label, count]) =>
+    '<div class="bar-wrap"><span class="bar-label">' + label + '</span>' +
+    '<div class="bar ' + cls + '" style="width:' + Math.max(2, (count / max) * 100) + '%"></div>' +
+    '<span class="bar-count">' + count + '</span></div>'
+  ).join('');
+}
+
+function formatDuration(sec) {
+  if (!sec) return '0 分钟';
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return (h ? h + ' 小时 ' : '') + m + ' 分钟';
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

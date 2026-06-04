@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react"
-import { Search, Replace, X, ArrowUp, ArrowDown, RegexIcon } from "lucide-react"
+﻿import { useState, useRef, useEffect, useCallback } from "react"
+import { Search, Replace, X, ArrowUp, ArrowDown } from "lucide-react"
 import { contextMenuBridge } from "../editor-plugins/contextMenuBridge"
 
 function escapeRegex(str: string): string {
@@ -36,12 +36,11 @@ export default function SearchPanel({ visible, onClose }: Props) {
     if (!visible) {
       const view = contextMenuBridge.getView()
       if (view) {
-        view.dispatch(view.state.tr.setMeta("search", null))
+        try { view.dispatch(view.state.tr.setMeta("search", null)) } catch {}
       }
     }
   }, [visible])
 
-  // Search within each text node to get correct document positions
   const doSearch = useCallback(() => {
     const view = contextMenuBridge.getView()
     if (!view || !query) { setMatches([]); setMatchCount(0); return }
@@ -54,13 +53,11 @@ export default function SearchPanel({ visible, onClose }: Props) {
       pattern = useRegex ? new RegExp(query, flags) : new RegExp(escapeRegex(query), flags)
     } catch { setMatches([]); setMatchCount(0); return }
 
-    // Search within each text node to maintain correct document positions
     doc.descendants((node, pos) => {
       if (!node.isText) return true
       const text = node.text || ""
-      let m: RegExpExecArray | null
-      // Reset lastIndex for each text node
       const localPattern = useRegex ? new RegExp(query, flags) : new RegExp(escapeRegex(query), flags)
+      let m: RegExpExecArray | null
       while ((m = localPattern.exec(text)) !== null) {
         results.push({ from: pos + m.index, to: pos + m.index + m[0].length })
         if (m[0].length === 0) break
@@ -73,7 +70,6 @@ export default function SearchPanel({ visible, onClose }: Props) {
     if (results.length > 0) { setMatchIndex(0); gotoMatch(results, 0) }
   }, [query, caseSensitive, useRegex])
 
-  // Debounced search (300ms)
   useEffect(() => {
     const timer = setTimeout(() => doSearch(), 300)
     return () => clearTimeout(timer)

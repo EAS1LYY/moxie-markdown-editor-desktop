@@ -15,8 +15,9 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
     rootFolderPath,
     fileSort,
     favorites,
-    toggleFavorite,
+    fileTreeVersion,
     activeFilePath,
+    toggleFavorite,
     loadFileContent,
     isDirty,
     saveFile
@@ -29,7 +30,7 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
     if (rootFolderPath) {
       window.electronAPI?.listDir(rootFolderPath).then(f => setFiles(sortFiles(f, fileSort)))
     }
-  }, [rootFolderPath])
+  }, [rootFolderPath, fileTreeVersion])
 
   const refreshFiles = useCallback(() => {
     if (rootFolderPath) {
@@ -208,3 +209,5 @@ function updateChildren(items: FileInfo[], targetPath: string, children: FileInf
     return item
   })
 }
+
+

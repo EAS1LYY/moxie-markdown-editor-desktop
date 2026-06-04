@@ -270,6 +270,8 @@ export interface EditorStore {
   _suppressDirtyCount: number
   _suppressDirtySerial: number
   _pendingContent: string | null
+  fileTreeVersion: number
+  bumpFileTree: () => void
 
   setActiveFile: (path: string | null, name: string) => void
   loadFileContent: (path: string | null, name: string, content: string) => void
@@ -337,6 +339,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   _suppressDirtyCount: 0,
   _suppressDirtySerial: 0,
   _pendingContent: null,
+  fileTreeVersion: 0,
 
   setActiveFile: (path, name) =>
     set({ activeFilePath: path, activeFileName: name, isDirty: false }),
@@ -409,6 +412,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   toggleFavorite: (path) => set(s => { const favs = s.favorites.includes(path) ? s.favorites.filter(f => f !== path) : [...s.favorites, path]; saveFavorites(favs); return { favorites: favs } }),
   isFavorite: (path) => get().favorites.includes(path),
   setFileSort: (sort) => { set({ fileSort: sort }); saveFileSort(sort) },
+  bumpFileTree: () => set(s => ({ fileTreeVersion: s.fileTreeVersion + 1 })),
   openTab: (path, name, content) => set(s => { const existing = s.tabs.findIndex(t => t.path === path && path !== null); if (existing >= 0) return { activeTabIndex: existing }; const tabs = [...s.tabs, { path, name, content, isDirty: false }]; return { tabs, activeTabIndex: tabs.length - 1 } }),
   closeTab: (index) => {
     const s = get()
@@ -466,7 +470,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   reorderTabs: (tabs, activeIndex) => set({ tabs, activeTabIndex: activeIndex }),
   renameTab: (index, newPath, newName) => set(s => {
     const tabs = s.tabs.map((t, i) => i === index ? { ...t, path: newPath, name: newName } : t)
-    return { tabs, activeFilePath: newPath, activeFileName: newName }
+    return { tabs, activeFilePath: newPath, activeFileName: newName, fileTreeVersion: s.fileTreeVersion + 1 }
   }),
   setShowGlobalSearch: (show) => set({ showGlobalSearch: show }),
   setShowImageViewer: (url) => set({ showImageViewer: url }),
@@ -590,6 +594,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     saveShortcuts(reset)
   }
 }))
+
 
 
 

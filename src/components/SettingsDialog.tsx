@@ -1,4 +1,5 @@
 ﻿import { useState, useCallback, useRef } from 'react'
+import { APP_CONFIG } from '../config'
 import {
   useEditorStore, themePresets, getActiveTheme, applyTheme,
   getThemeMode, setThemeMode,
@@ -259,10 +260,10 @@ export default function SettingsDialog() {
             <div className='settings-section-title'>关于本软件</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, color: 'var(--color-text)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                <img src="/resources/icon.png" style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover' }} alt="墨写" />
+                <img src="./icon.png" style={{ width: 64, height: 64, borderRadius: 14, objectFit: 'cover' }} alt={APP_CONFIG.name} />
                 <div>
-                  <div style={{ fontSize: 20, fontWeight: 700 }}>墨写</div>
-                  <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>版本 1.0.0</div>
+                  <div style={{ fontSize: 20, fontWeight: 700 }}>{APP_CONFIG.name}</div>
+                  <div style={{ fontSize: 13, color: 'var(--color-muted)' }}>版本 {APP_CONFIG.version}</div>
                 </div>
               </div>
               <div style={{ lineHeight: 1.8 }}>
@@ -282,3 +283,5 @@ export default function SettingsDialog() {
     </div>
   )
 }
+
+

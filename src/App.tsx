@@ -12,6 +12,7 @@ import WelcomePage from "./components/WelcomePage"
 import CommandPalette from "./components/CommandPalette"
 import { PromptDialog } from './components/PromptDialog'
 import { useEditorStore } from './store/editorStore'
+import { stats } from './utils/stats'
 import { contextMenuBridge } from './editor-plugins/contextMenuBridge'
 
 export default function App() {
@@ -27,6 +28,19 @@ export default function App() {
   const rootFolderPath = useEditorStore((s) => s.rootFolderPath)
   const tabs = useEditorStore((s) => s.tabs)
   const loadFileContent = useEditorStore((s) => s.loadFileContent)
+  // Stats on app start
+
+  useEffect(() => {
+
+    stats.onAppStart()
+
+    return () => { stats.onAppQuit() }
+
+  }, [])
+
+
+
+
 
   // Native menu event listeners
   useEffect(() => {
@@ -115,7 +129,7 @@ export default function App() {
       <TabBar />
       <div className="main-layout">
         {sidebarVisible && <Sidebar />}
-        {activeFilePath || rootFolderPath || tabs.length > 0 ? <MarkdownEditor /> : <WelcomePage />}
+        {tabs.length > 0 || activeFilePath ? <MarkdownEditor /> : <WelcomePage />}
       </div>
       {showSettings && <SettingsDialog />}
       {showTableDialog && <TableDialog onInsert={handleTableInsert} onClose={closeTableDialog} />}
@@ -127,3 +141,7 @@ export default function App() {
     </div>
   )
 }
+
+
+
+
