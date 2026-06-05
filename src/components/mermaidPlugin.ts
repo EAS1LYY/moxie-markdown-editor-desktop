@@ -28,7 +28,54 @@ function sanitizeSvg(svg: string): string {
 }
 
 // ============================================
-// MutationObserver to sanitize SVGs after render
+// Mermaid collapse toggle
+// ============================================
+
+function setupMermaidToggle(editorDom: HTMLElement) {
+  // Apply collapsed state to existing mermaid blocks
+  const applyCollapsed = () => {
+    const previews = editorDom.querySelectorAll("[data-mermaid-id]")
+    previews.forEach((preview) => {
+      const el = preview as HTMLElement
+      // Find parent code block
+      const codeBlock = el.closest(".milkdown-code-block") as HTMLElement
+      if (!codeBlock) return
+      // Skip if already initialized
+      if (codeBlock.dataset.mermaidToggle) return
+      codeBlock.dataset.mermaidToggle = "1"
+      // Default: collapsed (hide code)
+      codeBlock.classList.add("mermaid-collapsed")
+
+      // Click preview to toggle
+      el.addEventListener("click", (e) => {
+        e.stopPropagation()
+        codeBlock.classList.toggle("mermaid-collapsed")
+      })
+      // Also click language button to toggle
+      const langBtn = codeBlock.querySelector(".language-button") as HTMLElement
+      if (langBtn) {
+        langBtn.addEventListener("click", (e) => {
+          e.stopPropagation()
+          codeBlock.classList.toggle("mermaid-collapsed")
+        })
+      }
+    })
+  }
+
+  // Run on init
+  applyCollapsed()
+
+  // Watch for new mermaid previews
+  const observer = new MutationObserver(() => {
+    applyCollapsed()
+  })
+  observer.observe(editorDom, { childList: true, subtree: true })
+
+  return observer
+}
+
+// ============================================
+// SVG sanitization observer
 // ============================================
 
 function setupMermaidObserver(editorDom: HTMLElement) {
@@ -41,7 +88,6 @@ function setupMermaidObserver(editorDom: HTMLElement) {
           const el = preview as HTMLElement
           const svgs = el.querySelectorAll("svg")
           svgs.forEach((svg) => {
-
             const raw = svg.outerHTML
             const clean = sanitizeSvg(raw)
             if (clean !== raw) {
@@ -62,16 +108,18 @@ function setupMermaidObserver(editorDom: HTMLElement) {
 }
 
 // ============================================
-// ProseMirror plugin: SVG sanitization only
+// Combined ProseMirror plugin
 // ============================================
-const mermaidSanitizePlugin = $prose(() => {
+const mermaidCombinedPlugin = $prose(() => {
   return new Plugin({
-    key: new PluginKey("MERMAID_SANITIZE"),
+    key: new PluginKey("MERMAID_COMBINED"),
     view(editorView) {
-      const observer = setupMermaidObserver(editorView.dom)
+      const sanitizeObserver = setupMermaidObserver(editorView.dom)
+      const toggleObserver = setupMermaidToggle(editorView.dom)
       return {
         destroy() {
-          observer.disconnect()
+          sanitizeObserver.disconnect()
+          toggleObserver.disconnect()
         }
       }
     }
@@ -83,5 +131,5 @@ const mermaidSanitizePlugin = $prose(() => {
 // ============================================
 export const mermaidPlugin = [
   ...officialPlugin,
-  mermaidSanitizePlugin,
+  mermaidCombinedPlugin,
 ]

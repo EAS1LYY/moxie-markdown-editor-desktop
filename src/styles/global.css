@@ -1850,7 +1850,6 @@ blockquote.ProseMirror-selectednode {
 /* Preview panel (mermaid) */
 .milkdown-code-block .preview-panel {
   margin-top: 12px;
-  border-top: 1px dashed var(--border-color, #d0d7de);
   padding-top: 12px;
 }
 .milkdown-code-block .preview-panel .preview-divider,
@@ -2457,4 +2456,25 @@ body > [id^="dmermaid-"] {
   color: var(--color-muted);
 }
 
-
+/* =========================================
+   Mermaid Collapse Toggle
+   ========================================= */
+/* Default collapsed: hide codemirror, show only diagram */
+.mermaid-collapsed .codemirror-host {
+  display: none !important;
+}
+/* Keep tools bar visible but compact */
+.mermaid-collapsed .tools {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.mermaid-collapsed:hover .tools {
+  opacity: 1;
+}
+/* Preview clickable cue */
+.mermaid-collapsed [data-mermaid-id] {
+  cursor: pointer;
+}
+.mermaid-collapsed [data-mermaid-id]:hover {
+  opacity: 0.85;
+}
