@@ -1,10 +1,13 @@
-import { useEffect, useCallback, useState } from 'react'
+﻿import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
 import { gfm } from '@milkdown/kit/preset/gfm'
 import { history } from '@milkdown/kit/plugin/history'
 import { clipboard } from '@milkdown/plugin-clipboard'
+import { trailing } from '@milkdown/plugin-trailing'
+import { indent } from '@milkdown/plugin-indent'
+import { cursor } from '@milkdown/plugin-cursor'
 import { listener, listenerCtx } from '@milkdown/kit/plugin/listener'
 import { editorViewCtx } from '@milkdown/kit/core'
 import { getMarkdown } from '@milkdown/kit/utils'
@@ -27,6 +30,9 @@ import { languages as cmLanguages } from '@codemirror/language-data'
 import { syntaxHighlighting, HighlightStyle } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 import { mermaidPlugin, mermaidConfig, mergeMermaidConfig } from './mermaidPlugin'
+import { block, configureBlockHandle } from '../editor-plugins/blockHandle'
+import { linkTooltip, configureLinkTooltip } from '../editor-plugins/linkTooltip'
+import { slashPlugin, configureSlashMenu } from '../editor-plugins/slashMenu'
 import Breadcrumb from './Breadcrumb'
 import MiniMap from './MiniMap'
 import WordCount from './WordCount'
@@ -63,14 +69,15 @@ function MilkdownEditorInner() {
   const [showSearch, setShowSearch] = useState(false)
   const [sourceText, setSourceText] = useState("")
 
+
   const { loading, get } = useEditor(
     (root) => {
       const plugins: any[] = [
-        commonmark, gfm, history, clipboard, listener, placeholderPlugin,
+        commonmark, gfm, history, clipboard, trailing, cursor, ...indent, listener, placeholderPlugin,
         tripleEnterExitCodePlugin, upload, contextMenuPlugin,
         linkClickPlugin,
         shortcutKeymapPlugin, codeHighlightPlugin, ...codeBlockComponent, ...tableBlock,
-        emojiAutocompletePlugin, mathRenderPlugin, mermaidPlugin
+        ...block, linkTooltip, slashPlugin, emojiAutocompletePlugin, mathRenderPlugin, mermaidPlugin
       ]
 
       const editor = Editor.make()
@@ -140,7 +147,11 @@ function MilkdownEditorInner() {
             placeholder: '?????...',
             errorPrefix: 'Mermaid Error: '
           })
+          configureBlockHandle(ctx)
+          configureLinkTooltip(ctx)
+          configureSlashMenu(ctx)
         })
+
       plugins.forEach(p => {
         if (Array.isArray(p)) p.forEach(x => editor.use(x))
         else editor.use(p)
@@ -315,4 +326,14 @@ function MilkdownEditorInner() {
     </div>
   )
 }
+
+
+
+
+
+
+
+
+
+
 
