@@ -1,8 +1,8 @@
-import { $prose } from '@milkdown/kit/utils'
+﻿import { $prose } from '@milkdown/kit/utils'
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
-import { toggleMark, setBlockType, wrapIn } from '@milkdown/kit/prose/commands'
+import { toggleMark, setBlockType, wrapIn, joinBackward } from '@milkdown/kit/prose/commands'
 import { wrapInList } from '@milkdown/kit/prose/schema-list'
-import type { Command } from '@milkdown/kit/prose/state'
+import type { Command, MarkType } from '@milkdown/kit/prose/state'
 
 const key = new PluginKey('SHORTCUT_KEYMAP')
 
@@ -10,6 +10,11 @@ function parseShortcut(shortcut: string): string {
   let result = shortcut
   result = result.replace(/Key(\w)/g, (_m: string, letter: string) => letter.toLowerCase())
   return result
+}
+
+function findCodeMarkType(schema: any): MarkType | null {
+  return schema.marks.code || schema.marks.inline_code || schema.marks.code_mark || schema.marks.inlineCode
+    || Object.values(schema.marks).find((m: any) => (m as MarkType).name.toLowerCase().includes('code')) as MarkType || null
 }
 
 function getCommands(schema: any): Record<string, Command> {
@@ -21,7 +26,7 @@ function getCommands(schema: any): Record<string, Command> {
   if (schema.marks.link) cmds['link'] = (state, dispatch) => {
     if (dispatch) {
       try {
-        const url = window.prompt?.('输入链接 URL:')
+        const url = window.prompt?.('杈撳叆閾炬帴 URL:')
         if (url) return toggleMark(schema.marks.link, { href: url })(state, dispatch)
       } catch {
         // prompt not available, silently fail
@@ -30,8 +35,7 @@ function getCommands(schema: any): Record<string, Command> {
     }
     return true
   }
-  const codeMark = schema.marks.code || schema.marks['inline_code'] || schema.marks['code_mark']
-    || (() => { const found = Object.keys(schema.marks).find(k => k.toLowerCase().includes('code')); return found ? schema.marks[found] : null })()
+  const codeMark = findCodeMarkType(schema)
   if (codeMark) cmds['inlineCode'] = toggleMark(codeMark)
   if (schema.nodes.heading) {
     cmds['heading1'] = setBlockType(schema.nodes.heading, { level: 1 })
@@ -103,6 +107,63 @@ export const shortcutKeymapPlugin = $prose(() => {
     key,
     props: {
       handleKeyDown(view, event) {
+        const { state, dispatch } = view
+        const { $from, empty } = state.selection
+        const codeMarkType = findCodeMarkType(state.schema)
+
+        // ── Inline code: Backspace at start → delete char + remove code mark ──
+        if (event.key === 'Backspace' && empty && codeMarkType) {
+          const currentMarks = $from.marks()
+          const hasCode = currentMarks.some(m => m.type === codeMarkType)
+          if (hasCode && $from.pos > 0) {
+            const $prev = state.doc.resolve($from.pos - 1)
+            const prevHasCode = $prev.marks().some(m => m.type === codeMarkType)
+            if (!prevHasCode) {
+              event.preventDefault()
+              // Delete the character before cursor AND remove code mark from rest
+              const tr = state.tr
+              tr.delete($from.pos - 1, $from.pos)
+              // Find remaining code mark range (positions shifted left by 1 after delete)
+              let end = $from.pos - 1
+              const max = state.doc.content.size
+              while (end < max) {
+                const $p = state.doc.resolve(end)
+                if (!$p.marks().some(m => m.type === codeMarkType)) break
+                end++
+              }
+              if (end > $from.pos - 1) {
+                tr.removeMark($from.pos - 1, end, codeMarkType)
+              }
+              dispatch(tr)
+              return true
+            }
+          }
+        }
+
+        // ── Heading: Backspace at start → de-heading or merge ──
+        if (event.key === 'Backspace') {
+          const node = $from.node()
+          if (empty && node.type.name === 'heading' && $from.parentOffset === 0) {
+            event.preventDefault()
+            const paragraphType = state.schema.nodes.paragraph
+            const beforePos = $from.before()
+
+            if (beforePos <= 1) {
+              if (paragraphType) setBlockType(paragraphType)(state, dispatch, view)
+              return true
+            }
+
+            const $before = state.doc.resolve(beforePos - 1)
+            const prevNode = $before.node()
+            if (prevNode && prevNode.isBlock && prevNode.textContent.trim() === '') {
+              joinBackward(state, dispatch, view)
+            } else {
+              if (paragraphType) setBlockType(paragraphType)(state, dispatch, view)
+            }
+            return true
+          }
+        }
+
         const bindings = buildKeymap(view.state.schema)
         const kStr = keyName(event)
         const cmd = bindings[kStr]

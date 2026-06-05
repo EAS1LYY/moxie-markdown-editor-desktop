@@ -1,7 +1,6 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 
 body {
   background-color: var(--bg-body);
@@ -700,7 +699,7 @@ body {
 
 .milkdown p { margin-bottom: 1em; }
 
-/* Inline code �� only target code that is NOT inside a pre */
+/* Inline code ?? only target code that is NOT inside a pre */
 .ProseMirror > p code,
 .ProseMirror > h1 code,
 .ProseMirror > h2 code,
@@ -797,7 +796,7 @@ pre.ProseMirror-selectednode {
   border-radius: 6px;
 }
 
-/* Selected table �� no outline */
+/* Selected table ?? no outline */
 .milkdown-table-block.ProseMirror-selectednode,
 .milkdown-table-block .ProseMirror-selectednode,
 table.ProseMirror-selectednode {
@@ -881,7 +880,7 @@ blockquote.ProseMirror-selectednode {
 }
 
 /* ==========================================
-   12c. PrismJS Syntax Highlighting �� Light Theme
+   12c. PrismJS Syntax Highlighting ?? Light Theme
    ========================================== */
 .milkdown pre code .token.comment,
 .milkdown pre code .token.prolog,
@@ -914,7 +913,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown pre code .token.variable { color: #e36209; }
 
 /* ==========================================
-   12d. PrismJS Syntax Highlighting �� Dark
+   12d. PrismJS Syntax Highlighting ?? Dark
    ========================================== */
 :root[data-theme="dark"] .milkdown pre code .token.comment,
 :root[data-theme="dark"] .milkdown pre code .token.prolog,
@@ -947,7 +946,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="dark"] .milkdown pre code .token.variable { color: #ffa657; }
 
 /* ==========================================
-   12e. PrismJS Syntax Highlighting �� Sepia
+   12e. PrismJS Syntax Highlighting ?? Sepia
    ========================================== */
 :root[data-theme="sepia"] .milkdown pre code .token.comment,
 :root[data-theme="sepia"] .milkdown pre code .token.prolog,
@@ -980,7 +979,7 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="sepia"] .milkdown pre code .token.variable { color: #b86c14; }
 
 /* ==========================================
-   12f. PrismJS Syntax Highlighting �� Nord
+   12f. PrismJS Syntax Highlighting ?? Nord
    ========================================== */
 :root[data-theme="nord"] .milkdown pre code .token.comment,
 :root[data-theme="nord"] .milkdown pre code .token.prolog,
@@ -1080,14 +1079,12 @@ blockquote.ProseMirror-selectednode {
   line-height: 1;
 }
 
-
 /* Horizontal rule */
 .milkdown hr {
   border: none;
   border-top: 1px solid var(--border-color);
   margin: 2em 0;
 }
-
 
 
 
@@ -1306,7 +1303,6 @@ blockquote.ProseMirror-selectednode {
   color: var(--color-text);
 }
 
-
 /* =
 /* =========================================
    Search Panel
@@ -1496,7 +1492,6 @@ blockquote.ProseMirror-selectednode {
 
 
 
-
 /* =========================================
    Mini Map
    ========================================= */
@@ -1597,7 +1592,7 @@ blockquote.ProseMirror-selectednode {
   display: none !important;
 }
 
-/* Math in edit mode �� source visible with highlight */
+/* Math in edit mode ?? source visible with highlight */
 .math-editing {
   background: rgba(255, 235, 59, 0.15);
   border-radius: 3px;
@@ -1637,9 +1632,9 @@ blockquote.ProseMirror-selectednode {
 /* Mermaid: hide the source code block */
 
 /* Mermaid rendered widget */
-/* === Milkdown codeBlockComponent �� override to match old pre/code look === */
+/* === Milkdown codeBlockComponent ?? override to match old pre/code look === */
 
-/* Container �� same as old pre */
+/* Container ?? same as old pre */
 .milkdown-code-block {
   background: #f6f8fa;
   border: 1px solid #d0d7de;
@@ -1774,7 +1769,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown-code-block .expand-icon {
   display: none !important;
 }
-/* CodeMirror �� transparent, inherit */
+/* CodeMirror ?? transparent, inherit */
 .milkdown-code-block .cm-editor {
   background: transparent !important;
   font-family: inherit !important;
@@ -1804,7 +1799,7 @@ blockquote.ProseMirror-selectednode {
   background: rgba(0,122,204,0.2) !important;
 }
 
-/* Placeholder �� match old pre/code */
+/* Placeholder ?? match old pre/code */
 /* CM6 syntax highlighting token colors */
 .milkdown-code-block .cm-editor .tok-comment { color: #6a737d; font-style: italic; }
 .milkdown-code-block .cm-editor .tok-keyword { color: #d73a49; }
@@ -1951,7 +1946,7 @@ blockquote.ProseMirror-selectednode {
 .milkdown .milkdown-table-block .handle[draggable] {
   user-select: none !important;
 }
-/* Override crepe display:none on drag-preview �� keep in layout for drag positioning */
+/* Override crepe display:none on drag-preview ?? keep in layout for drag positioning */
 .milkdown .milkdown-table-block .drag-preview[data-show='false'] {
   display: flex !important;
   visibility: hidden;
@@ -1978,7 +1973,6 @@ blockquote.ProseMirror-selectednode {
 :root[data-theme="nord"] .milkdown-code-block .cm-editor .cm-cursor {
   border-left-color: #ffffff !important;
 }
-
 
 
 /* Mermaid: responsive preview with zoom controls */
@@ -2009,7 +2003,6 @@ body > [id^="dmermaid-"] {
   pointer-events: none !important;
   z-index: -1 !important;
 }
-
 
 /* =========================================
    Sidebar drag resize handle

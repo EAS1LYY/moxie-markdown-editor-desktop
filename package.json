@@ -1,13 +1,13 @@
-﻿{
+{
   "name": "markdown-editor",
   "version": "1.0.0",
-  "description": "澧ㄥ啓 - 浼橀泤鐨勬墍瑙佸嵆鎵€寰?Markdown 缂栬緫鍣?,
+  "description": "墨写 - 优雅的所见即所得 Markdown 编辑器",
   "main": "./out/main/index.js",
-  "author": "澧ㄥ啓",
+  "author": "墨写",
   "license": "MIT",
   "scripts": {
     "dev": "electron-vite dev",
-    "docs": "npx serve test-docs/澧ㄥ啓鏂囨。 -p 3000",
+    "docs": "npx serve test-docs/墨写文档 -p 3000",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "pack": "electron-vite build && electron-builder --dir",
@@ -41,7 +41,7 @@
   },
   "build": {
     "appId": "com.moxie.markdown-editor",
-    "productName": "澧ㄥ啓",
+    "productName": "墨写",
     "directories": {
       "output": "release"
     },
@@ -50,21 +50,19 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "fileAssociations": [
         {
           "ext": "md",
           "name": "Markdown",
-          "description": "Markdown 鏂囦欢"
+          "description": "Markdown 文件"
         },
         {
           "ext": "markdown",
           "name": "Markdown",
-          "description": "Markdown 鏂囦欢"
+          "description": "Markdown 文件"
         }
       ]
     },
@@ -77,8 +75,8 @@
       "installerHeaderIcon": "resources/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "澧ㄥ啓",
-      "uninstallDisplayName": "澧ㄥ啓 Markdown 缂栬緫鍣?,
+      "shortcutName": "墨写",
+      "uninstallDisplayName": "墨写 Markdown 编辑器",
       "license": "LICENSE.txt",
       "installerSidebar": "resources/sidebar.bmp",
       "uninstallerSidebar": "resources/sidebar.bmp"
@@ -89,4 +87,3 @@
     }
   }
 }
-

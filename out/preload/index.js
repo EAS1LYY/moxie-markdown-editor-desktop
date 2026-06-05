@@ -34,5 +34,6 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   saveImage: (sourcePath, base64) => electron.ipcRenderer.invoke("image:save", sourcePath, base64),
   getImageFolder: () => electron.ipcRenderer.invoke("image:getFolder"),
   setSpellCheck: (enabled) => electron.ipcRenderer.send("spell:set", enabled),
-  openExternal: (url) => electron.ipcRenderer.invoke("open:external", url)
+  openExternal: (url) => electron.ipcRenderer.invoke("open:external", url),
+  setCrashUid: (uid) => electron.ipcRenderer.invoke("crash:setUid", uid)
 });

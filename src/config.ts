@@ -7,7 +7,7 @@ export const APP_CONFIG = {
   name: '墨写',
 
   /** 版本号 */
-  version: '1.0.0',
+  version: '1.0.1',
 
   /** 软件简介 */
   description: '优雅的所见即所得 Markdown 编辑器',

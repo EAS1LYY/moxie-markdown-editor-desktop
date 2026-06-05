@@ -99,6 +99,21 @@ function createWindow(): void {
     mainWindow.webContents.openDevTools()
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+
+    // 完全禁用 DevTools
+    mainWindow.webContents.setDevToolsWebContents(null)
+    mainWindow.webContents.on('before-input-event', (_e, input) => {
+      if (input.type === 'keyDown') {
+        const key = input.key.toLowerCase()
+        if ((input.control && input.shift && (key === 'i' || key === 'j' || key === 'c')) || key === 'f12') {
+          input.preventDefault()
+        }
+      }
+    })
+    mainWindow.webContents.on('devtools-opened', () => {
+      mainWindow?.webContents.closeDevTools()
+    })
+
   }
 }
 
@@ -408,6 +423,8 @@ process.on('uncaughtException', (err) => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
+
+
 
 
 

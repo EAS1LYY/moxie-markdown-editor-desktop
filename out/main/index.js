@@ -25,12 +25,16 @@ const electron = require("electron");
 const electronUpdater = require("electron-updater");
 const path = require("path");
 const promises = require("fs/promises");
+const APP_NAME$1 = "墨写";
+const APP_VERSION = "1.0.1";
+const APP_COMPANY = "墨写";
+const STATS_URL = "http://moxie.qiaoxijie.cn/stats-api.php";
 function createMenu(mainWindow2) {
   const isMac = process.platform === "darwin";
   const template = [
     ...isMac ? [
       {
-        label: "墨写",
+        label: APP_NAME,
         submenu: [
           { role: "about" },
           { type: "separator" },
@@ -89,7 +93,7 @@ function createMenu(mainWindow2) {
           click: () => {
             electron.dialog.showMessageBox(mainWindow2, {
               type: "info",
-              title: "关于 墨写",
+              title: "关于 " + APP_NAME,
               message: "所见即所得 Markdown 编辑器",
               detail: "基于 Electron + React + Milkdown 构建"
             });
@@ -187,13 +191,63 @@ function createWindow() {
     mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
+    mainWindow.webContents.setDevToolsWebContents(null);
+    mainWindow.webContents.on("before-input-event", (_e, input) => {
+      if (input.type === "keyDown") {
+        const key = input.key.toLowerCase();
+        if (input.control && input.shift && (key === "i" || key === "j" || key === "c") || key === "f12") {
+          input.preventDefault();
+        }
+      }
+    });
+    mainWindow.webContents.on("devtools-opened", () => {
+      mainWindow?.webContents.closeDevTools();
+    });
+  }
+}
+const uidFile = path.join(electron.app.getPath("userData"), "uid.txt");
+let _crashUid = "";
+function getCrashUid() {
+  if (_crashUid) return _crashUid;
+  try {
+    const fs = require("fs");
+    if (fs.existsSync(uidFile)) {
+      _crashUid = fs.readFileSync(uidFile, "utf-8").trim();
+    }
+  } catch {
+  }
+  return _crashUid;
+}
+async function sendCrashReport(type, extra = {}) {
+  const uid = getCrashUid() || "crash-" + Date.now();
+  try {
+    await fetch(STATS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uid,
+        type,
+        version: APP_VERSION,
+        platform: process.platform,
+        ...extra
+      })
+    });
+  } catch {
   }
 }
 electron.crashReporter.start({
-  productName: "墨写",
-  companyName: "墨写",
-  submitURL: "https://moxie.qiaoxijie.cn/stats-api.php",
+  productName: APP_NAME$1,
+  companyName: APP_COMPANY,
+  submitURL: STATS_URL,
   uploadToServer: false
+});
+electron.ipcMain.handle("crash:setUid", async (_event, uid) => {
+  _crashUid = uid;
+  try {
+    await promises.writeFile(uidFile, uid, "utf-8");
+  } catch {
+  }
+  return true;
 });
 electronUpdater.autoUpdater.autoDownload = false;
 electronUpdater.autoUpdater.autoInstallOnAppQuit = true;
@@ -300,8 +354,8 @@ electron.ipcMain.handle("file:rename", async (_event, oldPath, newName) => {
 });
 electron.ipcMain.handle("file:delete", async (_event, targetPath, isDir) => {
   if (isDir) {
-    const { rm } = await import("fs/promises");
-    await rm(targetPath, { recursive: true, force: true });
+    const { rm: rm2 } = await import("fs/promises");
+    await rm2(targetPath, { recursive: true, force: true });
   } else {
     await promises.unlink(targetPath);
   }
@@ -412,13 +466,7 @@ electron.app.whenReady().then(() => {
   });
 });
 process.on("uncaughtException", (err) => {
-  const payload = { uid: "crash-" + Date.now(), type: "crash", message: err.message, stack: err.stack?.substring(0, 500) };
-  fetch("https://moxie.qiaoxijie.cn/stats-api.php", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  }).catch(() => {
-  });
+  sendCrashReport("crash_js", { message: err.message, stack: (err.stack || "").substring(0, 800) });
 });
 electron.app.on("window-all-closed", () => {
   if (process.platform !== "darwin") electron.app.quit();

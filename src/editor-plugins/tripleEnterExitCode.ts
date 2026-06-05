@@ -1,9 +1,9 @@
-import { $prose } from '@milkdown/kit/utils'
-import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
-import type { ResolvedPos } from '@milkdown/kit/prose/model'
-import { exitCode } from '@milkdown/kit/prose/commands'
+﻿import { $prose } from "@milkdown/kit/utils"
+import { Plugin, PluginKey } from "@milkdown/kit/prose/state"
+import type { ResolvedPos } from "@milkdown/kit/prose/model"
+import { exitCode } from "@milkdown/kit/prose/commands"
 
-const key = new PluginKey('TRIPLE_ENTER_EXIT_CODE')
+const key = new PluginKey("TRIPLE_ENTER_EXIT_CODE")
 
 function isInCodeBlock($pos: ResolvedPos): boolean {
   for (let d = $pos.depth; d > 0; d--) {
@@ -15,11 +15,11 @@ function isInCodeBlock($pos: ResolvedPos): boolean {
 function isOnEmptyLine($pos: ResolvedPos): boolean {
   const text = $pos.parent.textContent
   const off = $pos.parentOffset
-  const lineStart = text.lastIndexOf('\n', off - 1)
-  const lineEnd = text.indexOf('\n', off)
+  const lineStart = text.lastIndexOf("\n", off - 1)
+  const lineEnd = text.indexOf("\n", off)
   const currentLine =
     lineEnd === -1 ? text.slice(lineStart + 1) : text.slice(lineStart + 1, lineEnd)
-  return currentLine.trim() === ''
+  return currentLine.trim() === ""
 }
 
 export const tripleEnterExitCodePlugin = $prose(() => {
@@ -27,19 +27,20 @@ export const tripleEnterExitCodePlugin = $prose(() => {
 
   return new Plugin({
     key,
-    props: {
-      handleKeyDown(view, event) {
-        if (event.key !== 'Enter') {
+    view(editorView) {
+      // Use capture phase to intercept before CodeMirror eats the event
+      const handler = (event: KeyboardEvent) => {
+        if (event.key !== "Enter") {
           enterCount = 0
-          return false
+          return
         }
 
-        const { state, dispatch } = view
+        const { state, dispatch } = editorView
         const $from = state.selection.$from
 
         if (!isInCodeBlock($from)) {
           enterCount = 0
-          return false
+          return
         }
 
         if (isOnEmptyLine($from)) {
@@ -47,6 +48,7 @@ export const tripleEnterExitCodePlugin = $prose(() => {
           if (enterCount >= 3) {
             enterCount = 0
             event.preventDefault()
+            event.stopImmediatePropagation()
 
             // Find the code_block node
             let codeBlockDepth = -1
@@ -56,42 +58,43 @@ export const tripleEnterExitCodePlugin = $prose(() => {
                 break
               }
             }
-            if (codeBlockDepth < 0) return false
+            if (codeBlockDepth < 0) return
 
-            // Get the start position of the code block content
+            // Delete trailing whitespace/empty lines from last content to cursor
             const blockStart = $from.start(codeBlockDepth)
-            const blockEnd = $from.end(codeBlockDepth)
-
-            // Walk backwards from the cursor to find the last non-empty line
             let lastContentPos = blockStart
             const doc = state.doc
             for (let pos = $from.pos - 1; pos >= blockStart; pos--) {
               const char = doc.textBetween(pos, pos + 1)
-              if (char !== '\n' && char !== ' ' && char !== '\t') {
-                lastContentPos = pos + 1 // position after this character
+              if (char !== "\n" && char !== " " && char !== "\t") {
+                lastContentPos = pos + 1
                 break
               }
             }
 
-            // Delete trailing whitespace and empty lines from last content to cursor
             if (lastContentPos < $from.pos) {
               const tr = state.tr
               tr.delete(lastContentPos, $from.pos)
               dispatch(tr)
             }
 
-            // Now exit the code block
+            // Exit the code block
             setTimeout(() => {
-              exitCode(view.state, view.dispatch)
-              view.focus()
+              exitCode(editorView.state, editorView.dispatch)
+              editorView.focus()
             }, 0)
-            return true
           }
         } else {
           enterCount = 1
         }
+      }
 
-        return false
+      editorView.dom.addEventListener("keydown", handler, true)
+
+      return {
+        destroy() {
+          editorView.dom.removeEventListener("keydown", handler, true)
+        }
       }
     }
   })

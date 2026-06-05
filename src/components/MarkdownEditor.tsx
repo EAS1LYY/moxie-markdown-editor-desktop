@@ -1,9 +1,10 @@
-﻿import { useEffect, useCallback, useState } from 'react'
+import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
 import { gfm } from '@milkdown/kit/preset/gfm'
 import { history } from '@milkdown/kit/plugin/history'
+import { clipboard } from '@milkdown/plugin-clipboard'
 import { listener, listenerCtx } from '@milkdown/kit/plugin/listener'
 import { editorViewCtx } from '@milkdown/kit/core'
 import { getMarkdown } from '@milkdown/kit/utils'
@@ -65,7 +66,7 @@ function MilkdownEditorInner() {
   const { loading, get } = useEditor(
     (root) => {
       const plugins: any[] = [
-        commonmark, gfm, history, listener, placeholderPlugin,
+        commonmark, gfm, history, clipboard, listener, placeholderPlugin,
         tripleEnterExitCodePlugin, upload, contextMenuPlugin,
         linkClickPlugin,
         shortcutKeymapPlugin, codeHighlightPlugin, ...codeBlockComponent, ...tableBlock,
@@ -136,7 +137,7 @@ function MilkdownEditorInner() {
               maxTextSize: 50000,
               maxEdges: 500,
             },
-            placeholder: '��Ⱦ��...',
+            placeholder: '?????...',
             errorPrefix: 'Mermaid Error: '
           })
         })
@@ -303,7 +304,7 @@ function MilkdownEditorInner() {
             autoFocus
             spellCheck={spellCheckEnabled}
           />
-          <div className="source-view-hint">ֱ�ӱ༭ Markdown Դ�롣����༭���ⲿ�� Esc ����Ԥ����</div>
+          <div className="source-view-hint">???? Markdown ?????????????? Esc ?????????</div>
         </div>
       )}
       <div style={{ display: sourceView ? "none" : "block", width: "100%" }}>
