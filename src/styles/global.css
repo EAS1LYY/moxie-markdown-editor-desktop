@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -496,28 +496,35 @@ body {
   flex-shrink: 0;
 }
 
-/* ==========================================
+/* =========================================
    7. Outline
    ========================================== */
 .outline-list {
   list-style: none;
+  padding: 0;
 }
 
 .outline-item {
+  display: flex;
+  align-items: center;
   font-size: 13px;
   color: var(--color-text);
-  padding: 5px 8px;
+  padding: 4px 6px;
   margin-bottom: 1px;
   cursor: pointer;
   border-radius: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background 0.2s;
+  transition: background 0.15s, color 0.15s;
+  gap: 4px;
 }
 
 .outline-item:hover {
   background-color: var(--bg-hover);
+}
+
+.outline-item.active {
+  background-color: var(--color-accent-light, rgba(74, 158, 255, 0.12));
+  color: #4a9eff;
+  font-weight: 500;
 }
 
 .outline-item[data-level="1"] {
@@ -525,11 +532,55 @@ body {
   margin-top: 4px;
 }
 
-.outline-item[data-level="2"] { padding-left: 16px; }
-.outline-item[data-level="3"] { padding-left: 28px; }
-.outline-item[data-level="4"] { padding-left: 40px; color: var(--color-muted); }
-.outline-item[data-level="5"] { padding-left: 52px; color: var(--color-muted); }
-.outline-item[data-level="6"] { padding-left: 64px; color: var(--color-muted); }
+.outline-item[data-level="1"] .outline-toggle { margin-left: 2px; }
+.outline-item[data-level="2"] .outline-toggle { margin-left: 16px; }
+.outline-item[data-level="3"] .outline-toggle { margin-left: 28px; }
+.outline-item[data-level="4"] .outline-toggle { margin-left: 40px; }
+.outline-item[data-level="5"] .outline-toggle { margin-left: 52px; }
+.outline-item[data-level="6"] .outline-toggle { margin-left: 64px; }
+
+.outline-item[data-level="4"],
+.outline-item[data-level="5"],
+.outline-item[data-level="6"] { color: var(--color-muted); }
+
+.outline-toggle {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--color-muted);
+  border-radius: 3px;
+  transition: background 0.1s;
+  cursor: pointer;
+  user-select: none;
+}
+
+.outline-toggle:hover {
+  background: var(--bg-hover);
+}
+
+.outline-toggle.no-children {
+  width: 0;
+  overflow: hidden;
+  margin: 0;
+}
+
+.outline-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+
+
+
+
+
 
 /* Table Dialog */
 .table-dialog {
@@ -1164,9 +1215,6 @@ blockquote.ProseMirror-selectednode {
   padding-left: var(--tree-indent);
 }
 
-.outline-item {
-  font-size: var(--ui-font-size);
-}
 
 .sidebar-pane .pane-header {
   font-size: var(--ui-font-size);

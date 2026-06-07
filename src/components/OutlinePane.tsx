@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface HeadingItem {
   id: string
@@ -12,8 +12,21 @@ interface Props {
   onToggle: () => void
 }
 
+const ChevronRight = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+)
+
+const ChevronDown = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+)
+
 export default function OutlinePane({ hidden, onToggle }: Props) {
   const [headings, setHeadings] = useState<HeadingItem[]>([])
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const collapsedRef = useRef(collapsed)
+  collapsedRef.current = collapsed
 
   const scanHeadings = useCallback(() => {
     const editor = document.querySelector('.milkdown .ProseMirror, .editor-wrapper .ProseMirror')
@@ -23,35 +36,136 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
     hs.forEach((h, idx) => {
       const level = parseInt(h.tagName.substring(1))
       const text = h.textContent?.trim() || ''
-      if (!h.id) h.id = `outline-h-${idx}-${Date.now()}`
-      items.push({ id: h.id, text, level, element: h as HTMLElement })
+      const id = h.id || `outline-h-${idx}-${text.substring(0, 30)}`
+      if (!h.id) h.id = id
+      items.push({ id, text, level, element: h as HTMLElement })
     })
-    setHeadings(items)
+    setHeadings(prev => {
+      if (prev.length === items.length && prev.every((p, i) => p.id === items[i].id && p.text === items[i].text)) {
+        return prev
+      }
+      return items
+    })
   }, [])
 
+  // Auto-expand collapsed parent when a hidden heading becomes active via scroll
+  const autoExpandParents = useCallback((headingId: string) => {
+    const currentCollapsed = collapsedRef.current
+    if (currentCollapsed.size === 0) return
+    // Find all ancestors of this heading that are collapsed
+    const targetIdx = headings.findIndex(h => h.id === headingId)
+    if (targetIdx < 0) return
+    const targetLevel = headings[targetIdx].level
+    const toExpand: string[] = []
+    // Walk backwards to find parent headings that are collapsed
+    for (let i = targetIdx - 1; i >= 0; i--) {
+      if (headings[i].level < targetLevel) {
+        if (currentCollapsed.has(headings[i].id)) {
+          toExpand.push(headings[i].id)
+        }
+        break
+      }
+    }
+    if (toExpand.length > 0) {
+      setCollapsed(prev => {
+        const next = new Set(prev)
+        toExpand.forEach(id => next.delete(id))
+        return next
+      })
+    }
+  }, [headings])
+
+  // Track visible heading on scroll
+  const updateActiveHeading = useCallback(() => {
+    const wrapper = document.querySelector('.editor-wrapper') as HTMLElement | null
+    if (!wrapper) return
+    const hs = wrapper.querySelectorAll('h1, h2, h3, h4, h5, h6')
+    if (hs.length === 0) { setActiveId(null); return }
+    const wrapperTop = wrapper.getBoundingClientRect().top
+    let closest: string | null = null
+    let closestDist = Infinity
+    hs.forEach((h) => {
+      const rect = h.getBoundingClientRect()
+      const dist = rect.top - wrapperTop - 80
+      if (dist <= 0 && Math.abs(dist) < Math.abs(closestDist)) {
+        closest = h.id
+        closestDist = dist
+      }
+    })
+    if (closest && closest !== activeId) {
+      setActiveId(closest)
+      autoExpandParents(closest)
+    }
+  }, [activeId, autoExpandParents])
+
   useEffect(() => {
-    const interval = setInterval(scanHeadings, 500)
     const editor = document.querySelector('.milkdown .ProseMirror, .editor-wrapper .ProseMirror')
-    const observer = new MutationObserver(() => scanHeadings())
+    let debounceTimer: ReturnType<typeof setTimeout>
+    const debouncedScan = () => {
+      clearTimeout(debounceTimer)
+      debounceTimer = setTimeout(() => { scanHeadings(); updateActiveHeading() }, 150)
+    }
+    const observer = new MutationObserver(() => debouncedScan())
     if (editor) observer.observe(editor, { childList: true, subtree: true, characterData: true })
+    const interval = setInterval(() => { scanHeadings(); updateActiveHeading() }, 1000)
     scanHeadings()
+    const wrapper = document.querySelector('.editor-wrapper')
+    wrapper?.addEventListener('scroll', updateActiveHeading, { passive: true })
     return () => {
+      clearTimeout(debounceTimer)
       clearInterval(interval)
       observer.disconnect()
+      wrapper?.removeEventListener('scroll', updateActiveHeading)
     }
-  }, [scanHeadings])
+  }, [scanHeadings, updateActiveHeading])
+
+  const toggleCollapse = (id: string) => {
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id); else next.add(id)
+      return next
+    })
+  }
 
   const handleClick = (item: HeadingItem) => {
     const el = document.getElementById(item.id)
     if (!el) return
-    // Use native scrollIntoView - much more reliable
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    // Flash highlight
     el.classList.remove('highlight-target')
     void (el as HTMLElement).offsetWidth
     el.classList.add('highlight-target')
     setTimeout(() => el.classList.remove('highlight-target'), 500)
   }
+
+  const hasChildren = (idx: number): boolean => {
+    const thisLevel = headings[idx].level
+    for (let i = idx + 1; i < headings.length; i++) {
+      if (headings[i].level <= thisLevel) return false
+      if (headings[i].level > thisLevel) return true
+    }
+    return false
+  }
+
+  const visibleHeadings = (() => {
+    const result: HeadingItem[] = []
+    let hiddenUntilLevel = Infinity
+    for (let i = 0; i < headings.length; i++) {
+      const h = headings[i]
+      if (h.level <= hiddenUntilLevel) hiddenUntilLevel = Infinity
+      if (h.level > hiddenUntilLevel) continue
+      result.push(h)
+      if (collapsed.has(h.id)) hiddenUntilLevel = h.level
+    }
+    return result
+  })()
+
+  useEffect(() => {
+    if (!activeId || !listRef.current) return
+    const item = listRef.current.querySelector(`[data-id="${activeId}"]`) as HTMLElement | null
+    if (item) {
+      item.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }, [activeId])
 
   return (
     <div className={`sidebar-pane${hidden ? ' hidden' : ''}`}>
@@ -62,18 +176,36 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
         </button>
       </div>
       <div className="pane-content">
-        <ul className="outline-list">
-          {headings.map((h) => (
-            <li
-              key={h.id}
-              className="outline-item"
-              data-level={h.level}
-              title={h.text}
-              onClick={() => handleClick(h)}
-            >
-              {h.text}
-            </li>
-          ))}
+        <ul className="outline-list" ref={listRef}>
+          {visibleHeadings.map((h) => {
+            const idx = headings.indexOf(h)
+            const childs = hasChildren(idx)
+            const isCollapsed = collapsed.has(h.id)
+            const isActive = h.id === activeId
+            return (
+              <li
+                key={h.id}
+                className={`outline-item${isActive ? ' active' : ''}`}
+                data-id={h.id}
+                data-level={h.level}
+                title={h.text}
+              >
+                {childs ? (
+                  <span className="outline-toggle" onClick={(e) => { e.stopPropagation(); toggleCollapse(h.id) }}>
+                    {isCollapsed ? <ChevronRight /> : <ChevronDown />}
+                  </span>
+                ) : (
+                  <span className="outline-toggle no-children" />
+                )}
+                <span
+                  className="outline-text"
+                  onClick={() => handleClick(h)}
+                >
+                  {h.text}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </div>

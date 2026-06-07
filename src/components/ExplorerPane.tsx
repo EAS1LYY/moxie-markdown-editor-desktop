@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import FileTree from './FileTree'
 import { useEditorStore } from '../store/editorStore'
 import { showConfirm, showPrompt as showPromptDialog } from './PromptDialog'
@@ -197,6 +197,11 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
 function sortFiles(items: FileInfo[], mode: "name" | "date"): FileInfo[] {
   const sorted = [...items].sort((a, b) => {
     if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1
+    if (mode === "date") {
+      const am = (a as any).mtime || 0
+      const bm = (b as any).mtime || 0
+      return bm - am
+    }
     return a.name.localeCompare(b.name)
   })
   return sorted.map(f => f.children ? { ...f, children: sortFiles(f.children, mode) } : f)

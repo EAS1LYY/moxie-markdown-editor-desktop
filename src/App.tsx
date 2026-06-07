@@ -1,4 +1,4 @@
-﻿import { useEffect, useCallback } from 'react'
+import { useEffect, useCallback } from 'react'
 import TitleBar from './components/TitleBar'
 import Sidebar from './components/Sidebar'
 import MarkdownEditor from './components/MarkdownEditor'
@@ -27,6 +27,7 @@ export default function App() {
   const activeFilePath = useEditorStore((s) => s.activeFilePath)
   const rootFolderPath = useEditorStore((s) => s.rootFolderPath)
   const tabs = useEditorStore((s) => s.tabs)
+  const focusMode = useEditorStore((s) => s.focusMode)
   const loadFileContent = useEditorStore((s) => s.loadFileContent)
   // Stats on app start
 
@@ -126,9 +127,9 @@ export default function App() {
   return (
     <div className="app-window">
       <TitleBar />
-      <TabBar />
+      {!focusMode && <TabBar />}
       <div className="main-layout">
-        {sidebarVisible && <Sidebar />}
+        {!focusMode && sidebarVisible && <Sidebar />}
         {tabs.length > 0 || activeFilePath ? <MarkdownEditor /> : <WelcomePage />}
       </div>
       {showSettings && <SettingsDialog />}

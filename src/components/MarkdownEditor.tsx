@@ -1,4 +1,4 @@
-﻿import { useEffect, useCallback, useState } from 'react'
+import { useEffect, useCallback, useState } from 'react'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { Editor, rootCtx, defaultValueCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
@@ -299,9 +299,9 @@ function MilkdownEditorInner() {
 
   return (
     <div className={"editor-wrapper"  + (focusMode ? " focus-mode" : "")} onClick={handleWrapperClick}>
-      <Breadcrumb />
-      <FloatingToolbar />
-      <SearchPanel visible={showSearch} onClose={() => setShowSearch(false)} />
+      {!focusMode && <Breadcrumb />}
+      {!focusMode && <FloatingToolbar />}
+      {!focusMode && <SearchPanel visible={showSearch} onClose={() => setShowSearch(false)} />}
       {sourceView && (
         <div className="source-view-container">
           <textarea
@@ -321,8 +321,8 @@ function MilkdownEditorInner() {
       <div style={{ display: sourceView ? "none" : "block", width: "100%" }}>
         <Milkdown />
       </div>
-      <WordCount />
-      <MiniMap />
+      {!focusMode && <WordCount />}
+      {!focusMode && <MiniMap />}
     </div>
   )
 }

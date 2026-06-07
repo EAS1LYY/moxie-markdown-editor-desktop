@@ -1,10 +1,8 @@
-﻿import { app, BrowserWindow, ipcMain, dialog, Menu, shell, crashReporter } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, Menu, shell, crashReporter } from 'electron'
 import { join, dirname } from 'path'
-import { readFile, writeFile, readdir, rename, unlink, mkdir, rm } from 'fs/promises'
+import { readFile, writeFile, readdir, rename, unlink, mkdir, rm, stat } from 'fs/promises'
 import { autoUpdater } from 'electron-updater'
 import { APP_NAME, APP_VERSION, APP_COMPANY, STATS_URL } from './config'
-import { join, dirname } from 'path'
-import { readFile, writeFile, readdir, rename, unlink, mkdir } from 'fs/promises'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -260,10 +258,11 @@ ipcMain.handle('file:listDir', async (_event, dirPath: string) => {
       .filter(e => !e.name.startsWith('.'))
       .map(async entry => {
         const fullPath = join(dirPath, entry.name)
+          const st = await stat(fullPath).catch(() => ({ mtimeMs: 0 }))
         const info: {
           name: string; path: string; isDirectory: boolean; children?: unknown[]
         } = {
-          name: entry.name, path: fullPath, isDirectory: entry.isDirectory()
+          name: entry.name, path: fullPath, isDirectory: entry.isDirectory(), mtime: st.mtimeMs
         }
         if (entry.isDirectory()) {
           try {

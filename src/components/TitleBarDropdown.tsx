@@ -1,5 +1,6 @@
-﻿import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useEditorStore, getActiveTheme, applyTheme, themePresets, getRecentFiles, getThemeMode, setThemeMode } from '../store/editorStore'
+import { getExportThemeCSS } from '../utils/exportTheme'
 
 export default function TitleBarDropdown() {
   const [open, setOpen] = useState(false)
@@ -43,12 +44,33 @@ export default function TitleBarDropdown() {
     if (pm) return pm.innerHTML
     return useEditorStore.getState().getMarkdown()
   }
-  const getExportBodyHtml = (): string => getRenderedHtml()
+  const buildTOC = (): string => {
+    const pm = document.querySelector('.ProseMirror') as HTMLElement | null
+    if (!pm) return ''
+    const hs = pm.querySelectorAll('h1, h2, h3')
+    if (hs.length === 0) return ''
+    let toc = '<nav class="export-toc"><h2>目录</h2><ul>'
+    hs.forEach((h) => {
+      const level = parseInt(h.tagName.substring(1))
+      const text = h.textContent?.trim() || ''
+      const id = h.id || ''
+      if (!h.id) {
+        const newId = `toc-${Math.random().toString(36).slice(2, 8)}`
+        h.id = newId
+        toc += `<li class="toc-level-${level}"><a href="#${newId}">${text}</a></li>`
+      } else {
+        toc += `<li class="toc-level-${level}"><a href="#${id}">${text}</a></li>`
+      }
+    })
+    toc += '</ul></nav>'
+    return toc
+  }
+  const getExportBodyHtml = (): string => buildTOC() + getRenderedHtml()
 
-  const handleExportHtml = () => { setOpen(false); window.electronAPI?.exportHtml(getExportBodyHtml()) }
+  const handleExportHtml = () => { setOpen(false); window.electronAPI?.exportHtml(getExportBodyHtml(), getExportThemeCSS()) }
   const handleExportPdf = () => { setOpen(false); window.electronAPI?.exportPdf() }
   const handleExportImage = () => { setOpen(false); window.electronAPI?.exportImage() }
-  const handleExportWord = () => { setOpen(false); window.electronAPI?.exportWord(getExportBodyHtml()) }
+  const handleExportWord = () => { setOpen(false); window.electronAPI?.exportWord(getExportBodyHtml(), getExportThemeCSS()) }
 
   const handleOpenRecent = async (filePath: string, fileName: string) => {
     setOpen(false)

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useEditorStore, themePresets, applyTheme, getActiveTheme } from "../store/editorStore"
 import {
   FileText, FolderOpen, Save, SaveAll, Search, Settings,
@@ -6,6 +6,7 @@ import {
   Sun, Moon, FileCode, BookOpen, Command
 } from "lucide-react"
 
+import { getExportThemeCSS } from '../utils/exportTheme'
 interface CommandItem {
   id: string
   label: string
@@ -51,13 +52,13 @@ export default function CommandPalette() {
       }},
       { id: 'exportHtml', label: '导出 HTML', icon: Download, action: () => {
         const pm = document.querySelector('.ProseMirror') as HTMLElement | null
-        api?.exportHtml(pm ? pm.innerHTML : store.getMarkdown())
+        api?.exportHtml(pm ? pm.innerHTML : store.getMarkdown(), getExportThemeCSS())
       }},
       { id: 'exportPdf', label: '导出 PDF', icon: BookOpen, action: () => api?.exportPdf() },
       { id: 'exportImage', label: '导出图片', icon: Download, action: () => api?.exportImage() },
       { id: 'exportWord', label: '导出 Word', icon: Download, action: () => {
         const pm = document.querySelector('.ProseMirror') as HTMLElement | null
-        api?.exportWord(pm ? pm.innerHTML : store.getMarkdown())
+        api?.exportWord(pm ? pm.innerHTML : store.getMarkdown(), getExportThemeCSS())
       }},
     ]
   }, [sidebarVisible, sourceView, focusMode])

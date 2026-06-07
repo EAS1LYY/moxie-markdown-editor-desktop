@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useEditorStore } from "../store/editorStore"
 
 export default function GlobalSearch() {
@@ -24,29 +24,22 @@ export default function GlobalSearch() {
       if (!api) return
       const walkAndSearch = async (dir: string): Promise<typeof results> => {
         const res: typeof results = []
-        const entries = await api.listDir(dir)
-        for (const e of entries) {
-          const fp = e.path
-          if (e.isDirectory && e.children) {
-            for (const c of e.children) {
-              if (!c.isDirectory && c.name.endsWith(".md")) {
-                const content = await api.readFile(c.path)
-                content.split("\n").forEach((line, idx) => {
-                  if (line.toLowerCase().includes(q.toLowerCase())) {
-                    res.push({ path: c.path, line: idx + 1, text: line.trim().substring(0, 120) })
-                  }
-                })
-              }
+        try {
+          const entries = await api.listDir(dir)
+          for (const e of entries) {
+            if (e.isDirectory) {
+              const subResults = await walkAndSearch(e.path)
+              res.push(...subResults)
+            } else if (e.name.endsWith(".md")) {
+              const content = await api.readFile(e.path)
+              content.split("\n").forEach((line, idx) => {
+                if (line.toLowerCase().includes(q.toLowerCase())) {
+                  res.push({ path: e.path, line: idx + 1, text: line.trim().substring(0, 120) })
+                }
+              })
             }
-          } else if (!e.isDirectory && e.name.endsWith(".md")) {
-            const content = await api.readFile(fp)
-            content.split("\n").forEach((line, idx) => {
-              if (line.toLowerCase().includes(q.toLowerCase())) {
-                res.push({ path: fp, line: idx + 1, text: line.trim().substring(0, 120) })
-              }
-            })
           }
-        }
+        } catch {}
         return res
       }
       const r = await walkAndSearch(rootFolderPath)

@@ -22,10 +22,10 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 const electron = require("electron");
-const electronUpdater = require("electron-updater");
 const path = require("path");
 const promises = require("fs/promises");
-const APP_NAME$1 = "墨写";
+const electronUpdater = require("electron-updater");
+const APP_NAME = "墨写";
 const APP_VERSION = "1.0.1";
 const APP_COMPANY = "墨写";
 const STATS_URL = "http://moxie.qiaoxijie.cn/stats-api.php";
@@ -236,7 +236,7 @@ async function sendCrashReport(type, extra = {}) {
   }
 }
 electron.crashReporter.start({
-  productName: APP_NAME$1,
+  productName: APP_NAME,
   companyName: APP_COMPANY,
   submitURL: STATS_URL,
   uploadToServer: false
@@ -315,10 +315,12 @@ electron.ipcMain.handle("file:listDir", async (_event, dirPath) => {
   const result = await Promise.all(
     entries.filter((e) => !e.name.startsWith(".")).map(async (entry) => {
       const fullPath = path.join(dirPath, entry.name);
+      const st = await promises.stat(fullPath).catch(() => ({ mtimeMs: 0 }));
       const info = {
         name: entry.name,
         path: fullPath,
-        isDirectory: entry.isDirectory()
+        isDirectory: entry.isDirectory(),
+        mtime: st.mtimeMs
       };
       if (entry.isDirectory()) {
         try {

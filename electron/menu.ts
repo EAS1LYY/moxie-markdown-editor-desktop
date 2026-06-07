@@ -1,4 +1,5 @@
-﻿import { Menu, BrowserWindow, MenuItemConstructorOptions, dialog } from 'electron'
+import { Menu, BrowserWindow, MenuItemConstructorOptions, dialog } from 'electron'
+import { APP_NAME } from './config'
 
 export function createMenu(mainWindow: BrowserWindow): Menu {
   const isMac = process.platform === 'darwin'
