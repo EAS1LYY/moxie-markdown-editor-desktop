@@ -28,7 +28,7 @@ export default function App() {
   const rootFolderPath = useEditorStore((s) => s.rootFolderPath)
   const tabs = useEditorStore((s) => s.tabs)
   const focusMode = useEditorStore((s) => s.focusMode)
-  const loadFileContent = useEditorStore((s) => s.loadFileContent)
+  const bumpFileTree = useEditorStore((s) => s.bumpFileTree)
   // Stats on app start
 
   useEffect(() => {
@@ -42,6 +42,17 @@ export default function App() {
 
 
 
+
+
+  // Refresh file tree when window regains focus (catch external changes)
+  useEffect(() => {
+    const api = window.electronAPI
+    if (!api) return
+    const cleanup = api.onWindowFocused(() => {
+      bumpFileTree()
+    })
+    return cleanup
+  }, [bumpFileTree])
 
   // Native menu event listeners
   useEffect(() => {
@@ -88,6 +99,7 @@ export default function App() {
       if (!api) return
       const filePath = api.getPathForFile(file)
       if (!filePath) return
+      if (!filePath.toLowerCase().endsWith('.md')) return
       const name = filePath.split(/[/\\]/).pop() || "Untitled"
       api.readFile(filePath).then((content) => {
         useEditorStore.getState().loadFileContent(filePath, name, content)

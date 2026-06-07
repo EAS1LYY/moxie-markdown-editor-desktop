@@ -28,6 +28,11 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
     electron.ipcRenderer.removeAllListeners("menu:save-file");
     electron.ipcRenderer.removeAllListeners("trigger:print");
   },
+  onWindowFocused: (callback) => {
+    const handler = () => callback();
+    electron.ipcRenderer.on("window:focused", handler);
+    return () => electron.ipcRenderer.removeListener("window:focused", handler);
+  },
   getPathForFile: (file) => electron.webUtils.getPathForFile(file),
   onFileDrop: (callback) => electron.ipcRenderer.on("file:dropped", (_event, filePath) => callback(filePath)),
   removeFileDropListener: () => electron.ipcRenderer.removeAllListeners("file:dropped"),

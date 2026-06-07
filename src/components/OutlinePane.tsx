@@ -25,8 +25,12 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [activeId, setActiveId] = useState<string | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const headingsRef = useRef(headings)
   const collapsedRef = useRef(collapsed)
+  const activeIdRef = useRef(activeId)
+  headingsRef.current = headings
   collapsedRef.current = collapsed
+  activeIdRef.current = activeId
 
   const scanHeadings = useCallback(() => {
     const editor = document.querySelector('.milkdown .ProseMirror, .editor-wrapper .ProseMirror')
@@ -48,20 +52,19 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
     })
   }, [])
 
-  // Auto-expand collapsed parent when a hidden heading becomes active via scroll
+  // Auto-expand collapsed parent (uses refs to avoid dep chain)
   const autoExpandParents = useCallback((headingId: string) => {
-    const currentCollapsed = collapsedRef.current
-    if (currentCollapsed.size === 0) return
-    // Find all ancestors of this heading that are collapsed
-    const targetIdx = headings.findIndex(h => h.id === headingId)
+    const curCollapsed = collapsedRef.current
+    const curHeadings = headingsRef.current
+    if (curCollapsed.size === 0) return
+    const targetIdx = curHeadings.findIndex(h => h.id === headingId)
     if (targetIdx < 0) return
-    const targetLevel = headings[targetIdx].level
+    const targetLevel = curHeadings[targetIdx].level
     const toExpand: string[] = []
-    // Walk backwards to find parent headings that are collapsed
     for (let i = targetIdx - 1; i >= 0; i--) {
-      if (headings[i].level < targetLevel) {
-        if (currentCollapsed.has(headings[i].id)) {
-          toExpand.push(headings[i].id)
+      if (curHeadings[i].level < targetLevel) {
+        if (curCollapsed.has(curHeadings[i].id)) {
+          toExpand.push(curHeadings[i].id)
         }
         break
       }
@@ -73,9 +76,9 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
         return next
       })
     }
-  }, [headings])
+  }, [])
 
-  // Track visible heading on scroll
+  // Track visible heading on scroll (uses refs to avoid dep chain)
   const updateActiveHeading = useCallback(() => {
     const wrapper = document.querySelector('.editor-wrapper') as HTMLElement | null
     if (!wrapper) return
@@ -92,22 +95,23 @@ export default function OutlinePane({ hidden, onToggle }: Props) {
         closestDist = dist
       }
     })
-    if (closest && closest !== activeId) {
+    const curActive = activeIdRef.current
+    if (closest && closest !== curActive) {
       setActiveId(closest)
       autoExpandParents(closest)
     }
-  }, [activeId, autoExpandParents])
+  }, [autoExpandParents])
 
   useEffect(() => {
     const editor = document.querySelector('.milkdown .ProseMirror, .editor-wrapper .ProseMirror')
     let debounceTimer: ReturnType<typeof setTimeout>
     const debouncedScan = () => {
       clearTimeout(debounceTimer)
-      debounceTimer = setTimeout(() => { scanHeadings(); updateActiveHeading() }, 150)
+      debounceTimer = setTimeout(() => { scanHeadings(); updateActiveHeading() }, 60)
     }
     const observer = new MutationObserver(() => debouncedScan())
     if (editor) observer.observe(editor, { childList: true, subtree: true, characterData: true })
-    const interval = setInterval(() => { scanHeadings(); updateActiveHeading() }, 1000)
+    const interval = setInterval(() => { scanHeadings(); updateActiveHeading() }, 400)
     scanHeadings()
     const wrapper = document.querySelector('.editor-wrapper')
     wrapper?.addEventListener('scroll', updateActiveHeading, { passive: true })

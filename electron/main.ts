@@ -92,6 +92,11 @@ function createWindow(): void {
   const menu = createMenu(mainWindow)
   Menu.setApplicationMenu(menu)
 
+
+  // Refresh file tree when window regains focus
+  mainWindow.on('focus', () => {
+    mainWindow?.webContents.send('window:focused')
+  })
   if (process.env.NODE_ENV === 'development' || process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']!)
     mainWindow.webContents.openDevTools()
@@ -218,7 +223,7 @@ ipcMain.handle('file:open', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     title: '打开 Markdown 文件',
     filters: [
-      { name: 'Markdown', extensions: ['md', 'markdown', 'txt'] },
+      { name: 'Markdown', extensions: ['md'] },
       { name: 'All Files', extensions: ['*'] }
     ],
     properties: ['openFile']
@@ -325,6 +330,7 @@ ipcMain.handle('file:revealInExplorer', async (_event, targetPath: string) => {
   shell.showItemInFolder(targetPath)
   return true
 })
+
 
 // Window controls
 ipcMain.on('window:minimize', (event) => BrowserWindow.fromWebContents(event.sender)?.minimize())

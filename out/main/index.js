@@ -186,6 +186,9 @@ function createWindow() {
   });
   const menu = createMenu(mainWindow);
   electron.Menu.setApplicationMenu(menu);
+  mainWindow.on("focus", () => {
+    mainWindow?.webContents.send("window:focused");
+  });
   if (process.env.NODE_ENV === "development" || process.env["ELECTRON_RENDERER_URL"]) {
     mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
     mainWindow.webContents.openDevTools();
@@ -280,7 +283,7 @@ electron.ipcMain.handle("file:open", async () => {
   const result = await electron.dialog.showOpenDialog(mainWindow, {
     title: "打开 Markdown 文件",
     filters: [
-      { name: "Markdown", extensions: ["md", "markdown", "txt"] },
+      { name: "Markdown", extensions: ["md"] },
       { name: "All Files", extensions: ["*"] }
     ],
     properties: ["openFile"]

@@ -42,6 +42,7 @@ export interface ElectronAPI {
   setSpellCheck: (enabled: boolean) => void
   openExternal: (url: string) => Promise<boolean>
   setCrashUid: (uid: string) => Promise<boolean>
+  onWindowFocused: (callback: () => void) => () => void
 }
 
 declare global {

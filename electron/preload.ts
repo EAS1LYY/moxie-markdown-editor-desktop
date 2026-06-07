@@ -1,4 +1,4 @@
-﻿import { contextBridge, ipcRenderer, webUtils } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 contextBridge.exposeInMainWorld('electronAPI', {
   openFile: () => ipcRenderer.invoke('file:open'),
@@ -44,6 +44,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.removeAllListeners('trigger:print')
   },
 
+  onWindowFocused: (callback) => {
+    const handler = () => callback();
+    ipcRenderer.on('window:focused', handler);
+    return () => ipcRenderer.removeListener('window:focused', handler);
+  },
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
 
   onFileDrop: (callback: (filePath: string) => void) =>

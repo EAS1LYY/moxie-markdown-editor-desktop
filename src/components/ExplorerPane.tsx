@@ -40,6 +40,7 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
 
   const handleSelectFile = async (file: FileInfo) => {
     if (file.isDirectory) return
+    if (!file.name.toLowerCase().endsWith('.md')) return
     if (file.path === activeFilePath) return
     if (isDirty) {
       const action = await showConfirm('当前文件有未保存的更改，是否保存后再打开新文件？')
@@ -101,6 +102,8 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
         break
       }
       case 'rename': {
+        const isOpen = useEditorStore.getState().tabs.some(t => t.path === ctxMenu!.item.path)
+        if (isOpen) { alert('该文件正在编辑中，无法重命名。请先关闭该标签页。'); break }
         const name = await showPromptDialog('输入新名称：')
         if (name) {
           const newPath = await api.renameFile(item.path, name)
@@ -112,7 +115,9 @@ export default function ExplorerPane({ hidden, onToggle }: Props) {
         break
       }
       case 'delete': {
-        const ok = await showConfirm(`确定要删除「${item.name}」吗？此操作不可撤销。`)
+        const isOpen = useEditorStore.getState().tabs.some(t => t.path === ctxMenu!.item.path)
+        if (isOpen) { alert('该文件正在编辑中，无法删除。请先关闭该标签页。'); break }
+        const ok = await showConfirm(`确定要删除「${ctxMenu!.item.name}」吗？此操作不可撤销。`)
         if (ok) {
           await api.deleteFile(item.path, item.isDirectory)
           refreshFiles()
