@@ -67,7 +67,7 @@ export default function WelcomePage() {
         )}
 
         <div className="welcome-footer">
-          <span>Ctrl+Shift+P 打开命令面板</span>
+          <span>Ctrl+P 打开命令面板</span>
           <span>·</span>
           <span>拖拽 .md 文件快速打开</span>
         </div>

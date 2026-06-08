@@ -249,6 +249,8 @@ export interface EditorStore {
   activeTabIndex: number
   globalSearchQuery: string
   showGlobalSearch: boolean
+  showCommandPalette: boolean
+  toggleCommandPalette: () => void
   showImageViewer: string | null
   toggleFeature: (key: keyof FeatureFlags) => void
   setFeatures: (features: Partial<FeatureFlags>) => void
@@ -473,6 +475,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     return { tabs, activeFilePath: newPath, activeFileName: newName, fileTreeVersion: s.fileTreeVersion + 1 }
   }),
   setShowGlobalSearch: (show) => set({ showGlobalSearch: show }),
+  toggleCommandPalette: () => set(s => ({ showCommandPalette: !s.showCommandPalette })),
   setShowImageViewer: (url) => set({ showImageViewer: url }),
     setImageSaveMode: (mode) => {
     set({ imageSaveMode: mode })

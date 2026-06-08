@@ -89,7 +89,7 @@ function MilkdownEditorInner() {
           const lctx = ctx.get(listenerCtx)
           lctx.mounted(() => {
             const view = ctx.get(editorViewCtx)
-            contextMenuBridge.init(view, ctx)
+            contextMenuBridge.init(view, ctx); contextMenuBridge.notifyContentChange()
           })
           lctx.markdownUpdated(() => {
             markDirty()
@@ -204,8 +204,9 @@ function MilkdownEditorInner() {
       if (mod && e.key === "f" && !e.shiftKey) { e.preventDefault(); setShowSearch(true); return }
       if (mod && e.shiftKey && e.key === "F") { e.preventDefault(); useEditorStore.getState().setShowGlobalSearch(true); return }
       if (mod && e.key === "e" && !e.shiftKey) { e.preventDefault(); useEditorStore.getState().toggleSidebar(); return }
+      if (mod && e.code === "KeyP" && !e.shiftKey) { e.preventDefault(); useEditorStore.getState().toggleCommandPalette(); return }
       if (mod && e.key === "/") { e.preventDefault(); useEditorStore.getState().toggleSourceView(); return }
-      if (mod && e.shiftKey && e.key === "P") { e.preventDefault(); useEditorStore.getState().toggleFocusMode(); return }
+      if (mod && e.code === "KeyP" && e.shiftKey) { e.preventDefault(); useEditorStore.getState().toggleFocusMode(); return }
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)

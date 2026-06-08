@@ -16,7 +16,8 @@ interface CommandItem {
 }
 
 export default function CommandPalette() {
-  const [open, setOpen] = useState(false)
+  const open = useEditorStore((s) => s.showCommandPalette)
+  const setOpen = (v: boolean) => useEditorStore.setState({ showCommandPalette: v })
   const [query, setQuery] = useState("")
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -63,18 +64,7 @@ export default function CommandPalette() {
     ]
   }, [sidebarVisible, sourceView, focusMode])
 
-  // Global shortcut: Ctrl+Shift+P
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'P') {
-        e.preventDefault()
-        e.stopPropagation()
-        setOpen(true)
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [])
+  // Global shortcut: Ctrl+P handled in MarkdownEditor
 
   // Focus input on open
   useEffect(() => {
