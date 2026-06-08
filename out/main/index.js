@@ -28,7 +28,7 @@ const electronUpdater = require("electron-updater");
 const APP_NAME = "墨写";
 const APP_VERSION = "1.1.0";
 const APP_COMPANY = "墨写";
-const STATS_URL = "http://moxie.qiaoxijie.cn/stats-api.php";
+const STATS_URL = "https://your-stats-server.example.com/stats-api.php";
 function createMenu(mainWindow2) {
   const isMac = process.platform === "darwin";
   const template = [

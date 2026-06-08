@@ -4,5 +4,5 @@
 export const APP_NAME = '墨写'
 export const APP_VERSION = '1.1.0'
 export const APP_COMPANY = '墨写'
-export const STATS_URL = 'http://moxie.qiaoxijie.cn/stats-api.php'
-export const UPDATE_URL = 'http://moxie.qiaoxijie.cn/updates'
+export const STATS_URL = 'https://your-stats-server.example.com/stats-api.php'
+export const UPDATE_URL = 'https://your-stats-server.example.com/updates'

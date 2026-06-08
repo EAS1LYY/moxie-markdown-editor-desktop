@@ -16,8 +16,8 @@ export const APP_CONFIG = {
   company: '墨写',
 
   /** 统计接口地址 */
-  statsUrl: 'http://moxie.qiaoxijie.cn/stats-api.php',
+  statsUrl: 'https://your-stats-server.example.com/stats-api.php',
 
   /** 自动更新接口 */
-  updateUrl: 'http://moxie.qiaoxijie.cn/updates',
+  updateUrl: 'https://your-stats-server.example.com/updates',
 }

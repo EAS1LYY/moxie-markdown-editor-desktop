@@ -83,7 +83,7 @@
     },
     "publish": {
       "provider": "generic",
-      "url": "http://moxie.qiaoxijie.cn/updates"
+      "url": "https://your-stats-server.example.com/updates"
     }
   }
 }
