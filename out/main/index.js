@@ -26,7 +26,7 @@ const path = require("path");
 const promises = require("fs/promises");
 const electronUpdater = require("electron-updater");
 const APP_NAME = "墨写";
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 const APP_COMPANY = "墨写";
 const STATS_URL = "http://moxie.qiaoxijie.cn/stats-api.php";
 function createMenu(mainWindow2) {
